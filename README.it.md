@@ -17,11 +17,16 @@ Sola lettura: invia solo richieste `GET` alla REST API di FortiOS con un token r
 
 | Tab | Contenuto |
 |---|---|
-| PANORAMICA | Per firewall: modello, FortiOS, errori API, reti per tipo, VPN, VPN senza route o policy, conflitti, uso dei pool, /24 libere |
+| PANORAMICA | Per firewall: modello, FortiOS, errori API, reti per tipo, VPN (up / down), IP pubblici, host, voci da ripulire, licenze in scadenza, conflitti, uso dei pool, /24 libere, modifiche dal caricamento precedente |
+| MODIFICHE | Cosa è cambiato dal caricamento precedente: reti, VPN (peer, reti effettive), IP pubblici; aggiunte / rimosse / modificate |
 | RETI | Ogni rete e dove si trova: interfacce (IP secondari, VLAN, tunnel), route, selector / route / policy / reti effettive delle VPN, VIP, IP pool, riservate |
-| VPN | Una riga per phase1: peer, **reti effettive**, metodo, selector phase2, route sul tunnel, ID delle policy, selector locali, note |
+| VPN | Una riga per phase1: peer, **stato** (up / parzialmente up / down, phase2 up, traffico in/out MB; dialup: client connessi), **reti effettive**, metodo, selector phase2, route sul tunnel, ID delle policy, selector locali, note, versione IKE, parametri phase1 e phase2 (proposal, DH, PFS, key life; mai il PSK). Cerca il nome della VPN e usa *Esporta tab corrente* per una scheda cliente |
 | IP_PUBBLICI | Ogni indirizzo delle reti WAN: IP dell'interfaccia, gateway, VIP (con NAT e policy che li usano), IP pool, liberi. Gli indirizzi pubblici di VIP / IP pool fuori dalle WAN compaiono come *instradato* |
+| USO_SUBNET | Ogni rete di interfaccia interna: indirizzi utilizzabili, host visti, % uso (arancio ≥75%, rosso ≥90%), range e dimensione DHCP, lease attivi, riservati |
+| HOST | Ogni IP visto dai firewall: tabella ARP, lease e riservati DHCP, con MAC, hostname, interfaccia, rete, scadenza lease |
 | CONFLITTI | Sovrapposizioni tra firewall diversi, con la destinazione di ciascun lato |
+| PULIZIA | Policy disabilitate, mai usate o non usate da `UnusedDays`, address / gruppi / VIP non referenziati, static route verso tunnel down |
+| STATO | Versione FortiOS (con promemoria PSIRT), membri HA, licenze con scadenza (arancio entro `ExpiryWarnDays`, rosso scadute) |
 | SPAZIO_LIBERO | Blocchi liberi di ogni pool, aggregati |
 | RISERVATE | Reti riservate |
 | MAPPA_INDIRIZZI | Albero 10/8, 172.16/12, 192.168/16 → /16 → /24, colorato libero / in parte usato / pieno; per un blocco, le reti che lo occupano e i blocchi liberi |
@@ -117,13 +122,18 @@ Creato accanto allo script al primo avvio (`config.sample.json` è un esempio). 
 | `OutputFolder` | `Documenti\fortiNetScope` | Report e log |
 | `ReservedFile` | `reserved.json` | Reti riservate (relativo alla cartella dello script, oppure percorso completo, es. una share) |
 | `RetentionDays` | 90 | `-Auto` cancella report e log più vecchi (0 = conserva) |
+| `UnusedDays` | 90 | PULIZIA: policy non usate da più di questi giorni |
+| `ExpiryWarnDays` | 60 | STATO: licenze che scadono entro questi giorni in arancio |
+| `HistoryKeep` | 50 | Snapshot conservati in `OutputFolder\history` per MODIFICHE |
 | `CheckUpdatesAtStartup` | `true` | All'avvio la GUI chiede a GitHub l'ultima release in background e avvisa solo se ne esiste una più recente. *Aiuto > Cerca aggiornamenti* risponde sempre. Non usato da `-Auto` |
 
 ## Endpoint API (solo GET)
 
 `monitor/system/status`, `cmdb/system/interface`, `cmdb/system/zone`, `cmdb/vpn.ipsec/phase1-interface`, `cmdb/vpn.ipsec/phase2-interface`, `cmdb/firewall/address`, `cmdb/firewall/addrgrp`, `cmdb/router/static`, `cmdb/firewall/policy`, `cmdb/firewall/vip`, `cmdb/firewall/vipgrp`, `cmdb/firewall/ippool`, `monitor/router/ipv4`.
 
-Le risposte API non vengono mai scritte su disco (la phase1 contiene il PSK cifrato).
+Facoltativi (un errore è solo un warning nel log): `cmdb/system.dhcp/server`, `monitor/system/dhcp`, `monitor/network/arp`, `monitor/vpn/ipsec`, `monitor/firewall/policy`, `monitor/license/status`, `monitor/system/ha-peer`.
+
+Le risposte API non vengono mai scritte su disco (la phase1 contiene il PSK cifrato). Per MODIFICHE, ogni caricamento salva un piccolo snapshot dell'inventario derivato (reti, peer e reti effettive delle VPN, uso degli IP pubblici) in `OutputFolder\history`.
 
 ## Risoluzione problemi
 
@@ -142,6 +152,8 @@ Le risposte API non vengono mai scritte su disco (la phase1 contiene il PSK cifr
 - "Libera" significa non presente sui firewall configurati e non riservata
 - L'uso dei VIP guarda solo le firewall policy: con central NAT o NGFW policy-based un VIP può essere usato senza comparire lì
 - Le reti WAN più grandi di /22 non vengono espanse indirizzo per indirizzo
+- HOST / USO_SUBNET vedono solo quello che sa il firewall: la sua cache ARP (traffico recente) e i suoi server DHCP
+- Gli hit count delle policy partono dall'ultimo riavvio o azzeramento; gli oggetti "non referenziati" possono essere usati da funzioni che fortiNetScope non legge (proxy policy, regole SD-WAN, central NAT...)
 
 ## Licenza
 

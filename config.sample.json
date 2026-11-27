@@ -35,5 +35,8 @@
   "OutputFolder": "",
   "ReservedFile": "reserved.json",
   "RetentionDays": 90,
-  "CheckUpdatesAtStartup": true
+  "CheckUpdatesAtStartup": true,
+  "UnusedDays": 90,
+  "ExpiryWarnDays": 60,
+  "HistoryKeep": 50
 }

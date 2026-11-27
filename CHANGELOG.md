@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 - 2026-11-27
+- **VPN status** in the VPN tab (monitor/vpn/ipsec): up / partially up / down, phase2 up, traffic in/out MB; dialup VPNs show the connected clients. Down rows red, partial amber. OVERVIEW counts VPNs up / partially up / down
+- **VPN parameters** in the VPN tab: IKE version, phase1 (proposal, DH, key life, mode, DPD, local/peer ID) and phase2 (proposal, PFS, DH, key life). Never the PSK
+- **SUBNET_USAGE** tab: each internal interface network with usable addresses, hosts seen, % used, DHCP range and size, active leases, reservations
+- **HOSTS** tab: ARP table, DHCP leases and DHCP reservations merged per IP, with MAC, hostname, interface, network, lease expiry
+- **CLEANUP** tab: disabled policies, policies never hit or not used for `UnusedDays` (monitor/firewall/policy), address objects / groups / VIPs not referenced, static routes towards tunnels that are down
+- **HEALTH** tab: FortiOS version with a PSIRT reminder, HA members, licenses and their expiry (`ExpiryWarnDays`)
+- **CHANGES** tab: each load saves a snapshot of the derived inventory in `OutputFolder\history` (`HistoryKeep`) and lists what was added / removed / changed since the previous one
+- Rows coloured by state (red / amber / green) in VPN, SUBNET_USAGE, HEALTH, CHANGES
+- New optional endpoints: errors are warnings in the log and do not mark the firewall in error
+- New settings: `UnusedDays`, `ExpiryWarnDays`, `HistoryKeep`
+
 ## 0.4.0 - 2026-11-27
 - **PUBLIC_IP** tab: every address of the WAN networks (interface with a public IP and role `wan`, or with a static default route on it) with its use: network, broadcast, interface IP, gateway, VIP (NAT and policies that use it), IP pool, free. Public VIP / IP pool addresses outside the WANs are listed as *routed*. OVERVIEW: public addresses, used, free, VIPs used by no policy
 - VIPs and IP pools inside an internal interface network of the same firewall are no longer listed

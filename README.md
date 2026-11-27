@@ -17,11 +17,16 @@ Read-only: it only sends `GET` requests to the FortiOS REST API with a read-only
 
 | Tab | Content |
 |---|---|
-| OVERVIEW | Per firewall: model, FortiOS, API errors, networks by type, VPNs, VPNs without routes or policies, conflicts, pool usage, free /24 |
+| OVERVIEW | Per firewall: model, FortiOS, API errors, networks by type, VPNs (up / down), public IPs, hosts, cleanup items, expiring licenses, conflicts, pool usage, free /24, changes since the previous load |
+| CHANGES | What changed since the previous load: networks, VPNs (peer, effective networks), public IPs; added / removed / changed |
 | NETWORKS | Every network and where it lives: interfaces (secondary IPs, VLANs, tunnels), routes, VPN selectors / routes / policies / effective networks, VIPs, IP pools, reservations |
-| VPN | One row per phase1: peer, **effective networks**, method, phase2 selectors, routes on the tunnel, policy IDs, local selectors, notes |
+| VPN | One row per phase1: peer, **status** (up / partially up / down, phase2 up, traffic in/out MB; dialup: clients connected), **effective networks**, method, phase2 selectors, routes on the tunnel, policy IDs, local selectors, notes, IKE version, phase1 and phase2 parameters (proposal, DH, PFS, key life; never the PSK). Search the VPN name and use *Export current tab* for a customer sheet |
 | PUBLIC_IP | Every address of the WAN networks: interface IP, gateway, VIPs (with NAT and the policies that use them), IP pools, free. Public VIP / IP pool addresses outside the WANs are listed as *routed* |
+| SUBNET_USAGE | Each internal interface network: usable addresses, hosts seen, % used (amber ≥75%, red ≥90%), DHCP range and size, active leases, reservations |
+| HOSTS | Every IP seen by the firewalls: ARP table, DHCP leases and reservations, with MAC, hostname, interface, network, lease expiry |
 | CONFLICTS | Overlaps between different firewalls, with the destination of each side |
+| CLEANUP | Disabled policies, policies never hit or not used for `UnusedDays`, address objects / groups / VIPs not referenced, static routes towards tunnels that are down |
+| HEALTH | FortiOS version (with a PSIRT reminder), HA members, licenses with expiry (amber within `ExpiryWarnDays`, red expired) |
 | FREE_SPACE | Free blocks of each pool, aggregated |
 | RESERVED | Networks you reserved |
 | ADDRESS_MAP | Tree 10/8, 172.16/12, 192.168/16 → /16 → /24, coloured free / partly used / full; for a block, the networks that occupy it and its free blocks |
@@ -117,13 +122,18 @@ Created next to the script at the first start (`config.sample.json` is an exampl
 | `OutputFolder` | `Documents\fortiNetScope` | Reports and logs |
 | `ReservedFile` | `reserved.json` | Reserved networks (relative to the script folder, or a full path such as a share) |
 | `RetentionDays` | 90 | `-Auto` deletes older reports and logs (0 = keep) |
+| `UnusedDays` | 90 | CLEANUP: policies not used for more than these days |
+| `ExpiryWarnDays` | 60 | HEALTH: licenses expiring within these days are amber |
+| `HistoryKeep` | 50 | Snapshots kept in `OutputFolder\history` for CHANGES |
 | `CheckUpdatesAtStartup` | `true` | At startup the GUI asks GitHub for the latest release in the background and speaks only if a newer one exists. *Help > Check for updates* always answers. Not used by `-Auto` |
 
 ## API endpoints (GET only)
 
 `monitor/system/status`, `cmdb/system/interface`, `cmdb/system/zone`, `cmdb/vpn.ipsec/phase1-interface`, `cmdb/vpn.ipsec/phase2-interface`, `cmdb/firewall/address`, `cmdb/firewall/addrgrp`, `cmdb/router/static`, `cmdb/firewall/policy`, `cmdb/firewall/vip`, `cmdb/firewall/vipgrp`, `cmdb/firewall/ippool`, `monitor/router/ipv4`.
 
-API responses are never written to disk (phase1 contains the encrypted PSK).
+Optional (an error is only a warning in the log): `cmdb/system.dhcp/server`, `monitor/system/dhcp`, `monitor/network/arp`, `monitor/vpn/ipsec`, `monitor/firewall/policy`, `monitor/license/status`, `monitor/system/ha-peer`.
+
+API responses are never written to disk (phase1 contains the encrypted PSK). For CHANGES, each load saves a small snapshot of the derived inventory (networks, VPN peers and effective networks, public IP usage) in `OutputFolder\history`.
 
 ## Troubleshooting
 
@@ -142,6 +152,8 @@ API responses are never written to disk (phase1 contains the encrypted PSK).
 - "Free" means not present on the configured firewalls and not reserved
 - VIP usage looks at firewall policies only: with central NAT or NGFW policy-based mode a VIP can be used without appearing there
 - WAN networks larger than /22 are not expanded address by address
+- HOSTS / SUBNET_USAGE see only what the firewall knows: its ARP cache (recent traffic) and its own DHCP servers
+- Policy hit counts start from the last reboot or counter reset; "not referenced" objects may still be used by features fortiNetScope does not read (proxy policies, SD-WAN rules, central NAT...)
 
 ## License
 

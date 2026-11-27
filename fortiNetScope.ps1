@@ -37,7 +37,7 @@ param(
     [string]$ConfigPath
 )
 
-$FNS_Version = '0.4.0'
+$FNS_Version = '0.5.0'
 $FNS_Repo = 'Thonno/fortiNetScope'
 $FNS_Links = @{
     Repo     = "https://github.com/$FNS_Repo"
@@ -145,6 +145,44 @@ $Core = {
             'tab.free'         = 'FREE_SPACE'
             'tab.reserved'     = 'RESERVED'
             'tab.public'       = 'PUBLIC_IP'
+            'tab.changes'      = 'CHANGES'
+            'tab.subnets'      = 'SUBNET_USAGE'
+            'tab.hosts'        = 'HOSTS'
+            'tab.cleanup'      = 'CLEANUP'
+            'tab.health'       = 'HEALTH'
+            'vpn.up'           = 'up'
+            'vpn.down'         = 'down'
+            'vpn.partial'      = 'partially up'
+            'vpn.dialup'       = 'dialup: {0} connected'
+            'cl.polDisabled'   = 'Disabled policy'
+            'cl.polNoHit'      = 'Policy never hit (since the counters were reset)'
+            'cl.polOld'        = 'Policy not used for more than {0} days'
+            'cl.lastUsed'      = 'last used {0}'
+            'cl.addrUnused'    = 'Address not referenced (policies, groups, routes, phase2)'
+            'cl.grpUnused'     = 'Address group not referenced'
+            'cl.vipUnused'     = 'VIP not used in any policy'
+            'cl.routeDown'     = 'Static route towards a tunnel that is down'
+            'hl.ok'            = 'OK'
+            'hl.warning'       = 'Warning'
+            'hl.expired'       = 'Expired'
+            'hl.license'       = 'License {0}'
+            'hl.haMembers'     = '{0} members: {1}'
+            'hl.psirt'         = 'Check PSIRT advisories for this version (fortiguard.com/psirt)'
+            'chg.added'        = 'Added'
+            'chg.removed'      = 'Removed'
+            'chg.changed'      = 'Changed'
+            'chg.net'          = 'Network'
+            'chg.vpn'          = 'VPN'
+            'chg.pub'          = 'Public IP'
+            'ov.vpnUp'         = 'VPN up'
+            'ov.vpnPartial'    = 'VPN partially up'
+            'ov.vpnDown'       = 'VPN down'
+            'ov.ipam'          = 'HOSTS, CLEANUP, HEALTH'
+            'ov.hosts'         = 'Hosts seen (ARP + DHCP)'
+            'ov.subnetsFull'   = 'Subnets used 90% or more'
+            'ov.cleanup'       = 'Cleanup items'
+            'ov.licWarn'       = 'Licenses expired or expiring'
+            'ov.changes'       = 'Changes since {0}'
             'pub.network'      = 'Network'
             'pub.broadcast'    = 'Broadcast'
             'pub.gateway'      = 'Gateway'
@@ -330,6 +368,44 @@ $Core = {
             'tab.free'         = 'SPAZIO_LIBERO'
             'tab.reserved'     = 'RISERVATE'
             'tab.public'       = 'IP_PUBBLICI'
+            'tab.changes'      = 'MODIFICHE'
+            'tab.subnets'      = 'USO_SUBNET'
+            'tab.hosts'        = 'HOST'
+            'tab.cleanup'      = 'PULIZIA'
+            'tab.health'       = 'STATO'
+            'vpn.up'           = 'up'
+            'vpn.down'         = 'down'
+            'vpn.partial'      = 'parzialmente up'
+            'vpn.dialup'       = 'dialup: {0} connessi'
+            'cl.polDisabled'   = 'Policy disabilitata'
+            'cl.polNoHit'      = "Policy mai usata (dall'ultimo azzeramento dei contatori)"
+            'cl.polOld'        = 'Policy non usata da più di {0} giorni'
+            'cl.lastUsed'      = 'ultimo uso {0}'
+            'cl.addrUnused'    = 'Address non referenziato (policy, gruppi, route, phase2)'
+            'cl.grpUnused'     = 'Gruppo di address non referenziato'
+            'cl.vipUnused'     = 'VIP non usato in nessuna policy'
+            'cl.routeDown'     = 'Static route verso un tunnel down'
+            'hl.ok'            = 'OK'
+            'hl.warning'       = 'Attenzione'
+            'hl.expired'       = 'Scaduta'
+            'hl.license'       = 'Licenza {0}'
+            'hl.haMembers'     = '{0} membri: {1}'
+            'hl.psirt'         = 'Verifica gli advisory PSIRT per questa versione (fortiguard.com/psirt)'
+            'chg.added'        = 'Aggiunta'
+            'chg.removed'      = 'Rimossa'
+            'chg.changed'      = 'Modificata'
+            'chg.net'          = 'Rete'
+            'chg.vpn'          = 'VPN'
+            'chg.pub'          = 'IP pubblico'
+            'ov.vpnUp'         = 'VPN up'
+            'ov.vpnPartial'    = 'VPN parzialmente up'
+            'ov.vpnDown'       = 'VPN down'
+            'ov.ipam'          = 'HOST, PULIZIA, STATO'
+            'ov.hosts'         = 'Host visti (ARP + DHCP)'
+            'ov.subnetsFull'   = 'Subnet usate al 90% o più'
+            'ov.cleanup'       = 'Voci da ripulire'
+            'ov.licWarn'       = 'Licenze scadute o in scadenza'
+            'ov.changes'       = 'Modifiche dal {0}'
             'pub.network'      = 'Rete'
             'pub.broadcast'    = 'Broadcast'
             'pub.gateway'      = 'Gateway'
@@ -443,6 +519,9 @@ $Core = {
             NetworkA = 'ReteA'; TargetA = 'DestinazioneA'; NetworkB = 'ReteB'; TargetB = 'DestinazioneB'; Note = 'Nota'
             FreeNetwork = 'ReteLibera'; Prefix = 'Prefisso'; Addresses = 'Indirizzi'; Created = 'Creata'; By = 'Da'
             Usage = 'Uso'; Objects = 'Oggetti'
+            Status = 'Stato'; TrafficMB = 'TrafficoMB_in_out'; Phase2Params = 'ParametriPhase2'; Usable = 'Utilizzabili'; Seen = 'Visti'; UsedPct = 'Uso%'
+            DhcpRange = 'RangeDHCP'; DhcpSize = 'DimensioneDHCP'; Leases = 'LeaseAttivi'; ReservedIPs = 'Riservati'; Type = 'Tipo'; Item = 'Voce'
+            Value = 'Valore'; Expires = 'Scadenza'; DaysLeft = 'GiorniRimasti'; Change = 'Modifica'; Before = 'Prima'; After = 'Dopo'
             Metric = 'Metrica'; TOTAL = 'TOTALE'
         }
     }
@@ -531,6 +610,9 @@ $Core = {
             ReservedFile  = 'reserved.json'
             RetentionDays = 90
             CheckUpdatesAtStartup = $true
+            UnusedDays    = 90
+            ExpiryWarnDays = 60
+            HistoryKeep   = 50
         }
     }
 
@@ -879,7 +961,16 @@ $Core = {
         vipgrp    = '/api/v2/cmdb/firewall/vipgrp'
         ippool    = '/api/v2/cmdb/firewall/ippool'
         routes    = '/api/v2/monitor/router/ipv4'
+        dhcpserver = '/api/v2/cmdb/system.dhcp/server'
+        dhcpleases = '/api/v2/monitor/system/dhcp'
+        arp       = '/api/v2/monitor/network/arp'
+        ipsec     = '/api/v2/monitor/vpn/ipsec'
+        policystats = '/api/v2/monitor/firewall/policy'
+        license   = '/api/v2/monitor/license/status'
+        hapeer    = '/api/v2/monitor/system/ha-peer'
     }
+    # optional endpoints: an error is a warning in the log, not an error of the firewall
+    $script:FNS_Optional = @('dhcpserver', 'dhcpleases', 'arp', 'ipsec', 'policystats', 'license', 'hapeer')
 
     function Initialize-FNSTls {
         param($Cfg)
@@ -1004,7 +1095,8 @@ public static class FnsCertPolicy {
                 } catch {
                     $data[$key] = @()
                     $e = Get-FNSApiError $_
-                    $raw.Errors.Add("$vd/$key : $e"); Write-FNSLog (T 'log.endpointErr' @($Fw.Name, $vd, $key, $e)) 'ERROR'
+                    if ($key -in $script:FNS_Optional) { Write-FNSLog (T 'log.endpointErr' @($Fw.Name, $vd, $key, $e)) 'WARN' }
+                    else { $raw.Errors.Add("$vd/$key : $e"); Write-FNSLog (T 'log.endpointErr' @($Fw.Name, $vd, $key, $e)) 'ERROR' }
                 }
             }
             $raw.Vdoms[$vd] = $data
@@ -1547,6 +1639,315 @@ public static class FnsCertPolicy {
         }
     }
 
+
+    # --------------------------------------------------------------------------- extras: VPN status and parameters, hosts, subnet usage, cleanup, health
+    function ConvertFrom-FNSEpoch {
+        param($Value)
+        $n = 0.0
+        if ($null -eq $Value -or -not [double]::TryParse("$Value", [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$n) -or $n -le 0) { return $null }
+        if ($n -gt 100000000000) { $n = $n / 1000 }   # milliseconds
+        [DateTimeOffset]::FromUnixTimeSeconds([int64]$n).LocalDateTime
+    }
+
+    function ConvertTo-FNSNumber {
+        param($Value)
+        $n = 0.0
+        if ($null -ne $Value -and [double]::TryParse("$Value", [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { return $n }
+        0.0
+    }
+
+    function Get-FNSNames {
+        # names of a FortiOS multi-value field ([{name: ...}, ...]) joined with commas
+        param($Items)
+        $out = New-Object System.Collections.Generic.List[string]
+        foreach ($it in $Items) { if ($it -and $it.name) { $out.Add("$($it.name)") } }
+        $out -join ','
+    }
+
+    function Add-FNSHealthRows {
+        # license status: every object with "expires" or "status", one level of nesting (e.g. forticare.support.*)
+        param($List, [string]$Fw, [string]$Prefix, $Obj, [int]$Depth, [int]$WarnDays)
+        foreach ($prop in $Obj.PSObject.Properties) {
+            $val = $prop.Value
+            if (-not ($val -is [System.Management.Automation.PSCustomObject])) { continue }
+            $name = if ($Prefix) { "$Prefix / $($prop.Name)" } else { $prop.Name }
+            $status = "$($val.status)"
+            $exp = ConvertFrom-FNSEpoch $val.expires
+            if (($exp -or $status) -and $status -notin @('no_license', 'disabled', 'not_licensed')) {
+                $days = $null; $state = (T 'hl.ok'); $color = ''
+                if ($exp) {
+                    $days = [math]::Floor(($exp - (Get-Date)).TotalDays)
+                    if ($days -lt 0) { $state = T 'hl.expired'; $color = 'red' }
+                    elseif ($days -le $WarnDays) { $state = T 'hl.warning'; $color = 'amber' }
+                } elseif ($status -match 'expired') { $state = T 'hl.expired'; $color = 'red' }
+                $List.Add([pscustomobject]@{
+                        Firewall = $Fw; Item = (T 'hl.license' $name); Value = $status
+                        Expires = $(if ($exp) { $exp.ToString('yyyy-MM-dd') } else { '' }); DaysLeft = $(if ($null -ne $days) { [double]$days } else { $null })
+                        Status = $state; _Color = $color
+                    })
+            }
+            if ($Depth -lt 1) { Add-FNSHealthRows -List $List -Fw $Fw -Prefix $name -Obj $val -Depth ($Depth + 1) -WarnDays $WarnDays }
+        }
+    }
+
+    function Build-FNSExtras {
+        <#
+        .SYNOPSIS
+            Adds to the inventory: VPN status / IKE parameters, hosts (ARP + DHCP), subnet usage, cleanup and health rows.
+        #>
+        param($RawList, $Inv, $Cfg)
+        $hosts = New-Object System.Collections.Generic.List[object]
+        $subnets = New-Object System.Collections.Generic.List[object]
+        $cleanup = New-Object System.Collections.Generic.List[object]
+        $health = New-Object System.Collections.Generic.List[object]
+        $unusedDays = [int]$Cfg.UnusedDays; if ($unusedDays -le 0) { $unusedDays = 90 }
+        $warnDays = [int]$Cfg.ExpiryWarnDays; if ($warnDays -le 0) { $warnDays = 60 }
+        $now = Get-Date
+        $defaultObjects = @('all', 'none', 'FIREWALL_AUTH_PORTAL_ADDRESS', 'SSLVPN_TUNNEL_ADDR1', 'FABRIC_DEVICE')
+
+        foreach ($r in $RawList) {
+            $fw = $r.Name
+            $ifNets = @($Inv.Entries | Where-Object { $_.Firewall -eq $fw -and $_.Category -eq 'Interface' })
+            $hostMap = @{}
+            $addHost = {
+                param([string]$IpText, [string]$Mac, [string]$HostName, [string]$Intf, [string]$Source, [string]$Lease)
+                $ipInt = $null
+                try { $ipInt = ConvertTo-IpInt $IpText } catch { return }
+                $hk = "$ipInt"
+                if (-not $hostMap.ContainsKey($hk)) {
+                    $hostMap[$hk] = [pscustomobject]@{ IpInt = $ipInt; IP = $IpText; MAC = ''; Hostname = ''; Interface = ''; Sources = (New-Object System.Collections.Generic.List[string]); Lease = '' }
+                }
+                $h = $hostMap[$hk]
+                if ($Mac -and -not $h.MAC) { $h.MAC = $Mac.ToLower() }
+                if ($HostName -and -not $h.Hostname) { $h.Hostname = $HostName }
+                if ($Intf -and -not $h.Interface) { $h.Interface = $Intf }
+                if (-not $h.Sources.Contains($Source)) { $h.Sources.Add($Source) }
+                if ($Lease) { $h.Lease = $Lease }
+            }
+            $dhcpServers = New-Object System.Collections.Generic.List[object]
+            $firstVd = $true
+
+            foreach ($vd in $r.Vdoms.Keys) {
+                $d = $r.Vdoms[$vd]
+
+                # --- VPN status (monitor/vpn/ipsec) and IKE parameters
+                $status = @{}
+                foreach ($t in $d['ipsec']) {
+                    $p1 = if ($t.parent) { "$($t.parent)" } else { "$($t.name)" }
+                    if (-not $status.ContainsKey($p1)) { $status[$p1] = @{ Up = 0; Total = 0; In = 0.0; Out = 0.0; Inst = 0 } }
+                    $st = $status[$p1]
+                    if ($t.parent) { $st.Inst++ }
+                    foreach ($px in $t.proxyid) { if (-not $px) { continue }; $st.Total++; if ("$($px.status)" -eq 'up') { $st.Up++ } }
+                    $st.In += (ConvertTo-FNSNumber $t.incoming_bytes); $st.Out += (ConvertTo-FNSNumber $t.outgoing_bytes)
+                }
+                $hasMon = ($d['ipsec'].Count -gt 0)
+                $p1map = @{}; foreach ($p in $d['phase1']) { $p1map["$($p.name)"] = $p }
+                foreach ($v in $Inv.Vpns) {
+                    if ($v.Firewall -ne $fw -or $v.Vdom -ne $vd) { continue }
+                    $p = $p1map[$v.VPN]
+                    $st = $status[$v.VPN]
+                    $state = ''; $text = ''; $color = ''; $p2up = ''; $traffic = ''
+                    if ($hasMon) {
+                        if ($p -and "$($p.type)" -eq 'dynamic') {
+                            $n = if ($st) { $st.Inst } else { 0 }
+                            $state = 'dialup'; $text = T 'vpn.dialup' $n
+                        } elseif (-not $st -or $st.Up -eq 0) { $state = 'down'; $text = T 'vpn.down'; $color = 'red' }
+                        elseif ($st.Up -lt $st.Total) { $state = 'partial'; $text = T 'vpn.partial'; $color = 'amber' }
+                        else { $state = 'up'; $text = T 'vpn.up' }
+                        if ($st) {
+                            $p2up = "$($st.Up)/$($st.Total)"
+                            $traffic = ('{0:N1} / {1:N1}' -f ($st.In / 1MB), ($st.Out / 1MB))
+                        }
+                    }
+                    $ike = ''; $p1Text = ''; $p2Text = ''
+                    if ($p) {
+                        $ike = "v$($p.'ike-version')"
+                        $p1Text = Join-FNSDetail @("$($p.proposal)", "dh $($p.dhgrp)", "keylife $($p.keylife)s", $(if ("$($p.'ike-version')" -eq '1') { "mode $($p.mode)" }), $(if ($p.'dpd') { "dpd $($p.dpd)" }), $(if ($p.localid) { "localid $($p.localid)" }), $(if ($p.peerid) { "peerid $($p.peerid)" }))
+                        $p2List = New-Object System.Collections.Generic.List[string]
+                        foreach ($p2 in $d['phase2']) {
+                            if ("$($p2.phase1name)" -ne $v.VPN) { continue }
+                            $p2List.Add(("{0}: {1}" -f $p2.name, (Join-FNSDetail @("$($p2.proposal)", "pfs $($p2.pfs)", $(if ("$($p2.pfs)" -eq 'enable') { "dh $($p2.dhgrp)" }), "keylife $($p2.keylifeseconds)s"))))
+                        }
+                        $p2Text = $p2List -join ' | '
+                    }
+                    foreach ($pair in @(@('State', $state), @('Status', $text), @('Phase2Up', $p2up), @('TrafficMB', $traffic), @('IKE', $ike), @('Phase1', $p1Text), @('Phase2Params', $p2Text), @('_Color', $color))) {
+                        $v | Add-Member -NotePropertyName $pair[0] -NotePropertyValue $pair[1] -Force
+                    }
+                }
+
+                # --- hosts: ARP, DHCP leases, DHCP reservations
+                foreach ($a in $d['arp']) { & $addHost "$($a.ip)" "$($a.mac)" '' "$($a.interface)" 'ARP' '' }
+                foreach ($l in $d['dhcpleases']) {
+                    $exp = ConvertFrom-FNSEpoch $l.expire_time
+                    $src = if ("$($l.reserved)" -eq 'True') { 'DHCP reserved' } else { 'DHCP lease' }
+                    & $addHost "$($l.ip)" "$($l.mac)" "$($l.hostname)" "$($l.interface)" $src $(if ($exp) { $exp.ToString('yyyy-MM-dd HH:mm') } else { '' })
+                }
+                foreach ($srv in $d['dhcpserver']) {
+                    if ("$($srv.status)" -eq 'disable') { continue }
+                    $dhcpServers.Add($srv)
+                    foreach ($ra in $srv.'reserved-address') { if ($ra -and $ra.ip) { & $addHost "$($ra.ip)" "$($ra.mac)" "$($ra.description)" "$($srv.interface)" 'DHCP reserved' '' } }
+                }
+
+                # --- cleanup: policies
+                $stats = @{}; foreach ($ps in $d['policystats']) { if ($null -ne $ps.policyid) { $stats["$($ps.policyid)"] = $ps } }
+                foreach ($pol in $d['policy']) {
+                    $id = "$($pol.policyid)"
+                    $pname = "#$id $($pol.name)".Trim()
+                    $pdet = Join-FNSDetail @("$(Get-FNSNames $pol.srcintf) -> $(Get-FNSNames $pol.dstintf)", "$(Get-FNSNames $pol.srcaddr) -> $(Get-FNSNames $pol.dstaddr)", "$($pol.action)")
+                    if ("$($pol.status)" -eq 'disable') { $cleanup.Add([pscustomobject]@{ Firewall = $fw; VDOM = $vd; Type = (T 'cl.polDisabled'); Object = $pname; Detail = $pdet }); continue }
+                    if (-not $stats.ContainsKey($id)) { continue }
+                    $s = $stats[$id]
+                    $hits = ConvertTo-FNSNumber $s.hit_count
+                    $last = ConvertFrom-FNSEpoch $s.last_used
+                    if ($hits -eq 0 -and -not $last) { $cleanup.Add([pscustomobject]@{ Firewall = $fw; VDOM = $vd; Type = (T 'cl.polNoHit'); Object = $pname; Detail = $pdet }) }
+                    elseif ($last -and ($now - $last).TotalDays -gt $unusedDays) {
+                        $cleanup.Add([pscustomobject]@{ Firewall = $fw; VDOM = $vd; Type = (T 'cl.polOld' $unusedDays); Object = $pname; Detail = (Join-FNSDetail @((T 'cl.lastUsed' $last.ToString('yyyy-MM-dd')), $pdet)) })
+                    }
+                }
+
+                # --- cleanup: address objects, groups and VIPs not referenced
+                $ref = New-Object 'System.Collections.Generic.HashSet[string]'
+                foreach ($pol in $d['policy']) { foreach ($fld in 'srcaddr', 'dstaddr') { foreach ($o in $pol.$fld) { if ($o -and $o.name) { [void]$ref.Add("$($o.name)") } } } }
+                foreach ($g in $d['addrgrp']) { foreach ($m in $g.member) { if ($m -and $m.name) { [void]$ref.Add("$($m.name)") } } }
+                foreach ($vg in $d['vipgrp']) { if ($ref.Contains("$($vg.name)")) { foreach ($m in $vg.member) { if ($m -and $m.name) { [void]$ref.Add("$($m.name)") } } } }
+                foreach ($rt in $d['static']) { if ($rt.dstaddr) { [void]$ref.Add("$($rt.dstaddr)") } }
+                foreach ($p2 in $d['phase2']) { foreach ($fld in 'src-name', 'dst-name') { if ($p2.$fld) { [void]$ref.Add("$($p2.$fld)") } } }
+                $ipTypes = @{}
+                foreach ($a in $d['address']) {
+                    $ipTypes["$($a.name)"] = ("$($a.type)" -in @('ipmask', 'iprange'))
+                    if ("$($a.type)" -notin @('ipmask', 'iprange') -or "$($a.name)" -in $defaultObjects -or $ref.Contains("$($a.name)")) { continue }
+                    $val = if ("$($a.type)" -eq 'iprange') { "$($a.'start-ip')-$($a.'end-ip')" } else { "$($a.subnet)" }
+                    $cleanup.Add([pscustomobject]@{ Firewall = $fw; VDOM = $vd; Type = (T 'cl.addrUnused'); Object = "$($a.name)"; Detail = $val })
+                }
+                foreach ($g in $d['addrgrp']) {
+                    if ($ref.Contains("$($g.name)")) { continue }
+                    $members = @($g.member | Where-Object { $_ -and $_.name })
+                    if (-not $members.Count) { continue }
+                    $onlyIp = $true; foreach ($m in $members) { if (-not $ipTypes["$($m.name)"]) { $onlyIp = $false } }
+                    if (-not $onlyIp) { continue }   # default groups (fqdn, geography...) are skipped
+                    $cleanup.Add([pscustomobject]@{ Firewall = $fw; VDOM = $vd; Type = (T 'cl.grpUnused'); Object = "$($g.name)"; Detail = (Get-FNSNames $g.member) })
+                }
+                foreach ($v in $d['vip']) {
+                    if ($ref.Contains("$($v.name)")) { continue }
+                    $cleanup.Add([pscustomobject]@{ Firewall = $fw; VDOM = $vd; Type = (T 'cl.vipUnused'); Object = "$($v.name)"; Detail = "extip $($v.extip) -> $(@($v.mappedip | Where-Object { $_ } | ForEach-Object { $_.range }) -join ',')" })
+                }
+
+                # --- cleanup: static routes towards a tunnel that is down
+                if ($hasMon) {
+                    foreach ($rt in $d['static']) {
+                        if ("$($rt.status)" -eq 'disable' -or -not $rt.device) { continue }
+                        $dev = "$($rt.device)"
+                        if (-not $p1map.ContainsKey($dev) -or "$($p1map[$dev].type)" -eq 'dynamic') { continue }
+                        $st = $status[$dev]
+                        if (-not $st -or $st.Up -eq 0) { $cleanup.Add([pscustomobject]@{ Firewall = $fw; VDOM = $vd; Type = (T 'cl.routeDown'); Object = "seq $($rt.'seq-num')"; Detail = "$($rt.dst) dev $dev" }) }
+                    }
+                }
+
+                # --- health (once per firewall)
+                if ($firstVd) {
+                    $firstVd = $false
+                    $health.Add([pscustomobject]@{ Firewall = $fw; Item = 'FortiOS'; Value = ("{0} {1} build {2}" -f $r.Model, $r.Version, $r.Build).Trim(); Expires = ''; DaysLeft = $null; Status = (T 'hl.psirt'); _Color = '' })
+                    $peers = @($d['hapeer'])
+                    if ($peers.Count) {
+                        $names = @($peers | ForEach-Object { "$($_.hostname) (prio $($_.priority))" }) -join ', '
+                        $health.Add([pscustomobject]@{ Firewall = $fw; Item = 'HA'; Value = (T 'hl.haMembers' @($peers.Count, $names)); Expires = ''; DaysLeft = $null; Status = $(if ($peers.Count -ge 2) { T 'hl.ok' } else { T 'hl.warning' }); _Color = $(if ($peers.Count -ge 2) { '' } else { 'amber' }) })
+                    }
+                    foreach ($lic in $d['license']) { Add-FNSHealthRows -List $health -Fw $fw -Prefix '' -Obj $lic -Depth 0 -WarnDays $warnDays }
+                }
+            }
+
+            # --- HOSTS rows
+            foreach ($h in $hostMap.Values) {
+                $net = $null
+                foreach ($x in $ifNets) { if ($x.Start -le $h.IpInt -and $x.End -ge $h.IpInt) { $net = $x; break } }
+                $hosts.Add([pscustomobject]@{
+                        Firewall = $fw; Network = $(if ($net) { $net.Network } else { '' })
+                        Interface = $(if ($h.Interface) { $h.Interface } elseif ($net) { $net.Object } else { '' })
+                        IP = $h.IP; MAC = $h.MAC; Hostname = $h.Hostname; Source = ($h.Sources -join ', '); Lease = $h.Lease
+                        _Start = [double]$h.IpInt; _End = [double]$h.IpInt
+                    })
+            }
+
+            # --- SUBNET_USAGE rows (internal interface networks /16 - /30)
+            foreach ($x in $ifNets) {
+                if ($x.Prefix -lt 16 -or $x.Prefix -gt 30 -or $x.Detail -match '(^|; )WAN(;|$)') { continue }
+                [int64]$usable = (Get-BlockSize $x.Prefix) - 2
+                $seen = 0; $leases = 0; $resv = 0
+                foreach ($h in $hostMap.Values) {
+                    if ($h.IpInt -le $x.Start -or $h.IpInt -ge $x.End) { continue }
+                    $seen++
+                    if ($h.Sources.Contains('DHCP lease')) { $leases++ }
+                    if ($h.Sources.Contains('DHCP reserved')) { $resv++ }
+                }
+                $ranges = New-Object System.Collections.Generic.List[string]; [int64]$rangeSize = 0
+                foreach ($srv in $dhcpServers) {
+                    if ("$($srv.interface)" -ne $x.Object) { continue }
+                    foreach ($rg in $srv.'ip-range') {
+                        if (-not $rg -or -not $rg.'start-ip') { continue }
+                        $ranges.Add("$($rg.'start-ip')-$($rg.'end-ip')")
+                        try { $rangeSize += (ConvertTo-IpInt $rg.'end-ip') - (ConvertTo-IpInt $rg.'start-ip') + 1 } catch { }
+                    }
+                }
+                $pct = if ($usable -gt 0) { [math]::Round(100 * $seen / $usable, 1) } else { 0 }
+                $subnets.Add([pscustomobject]@{
+                        Firewall = $fw; Interface = $x.Object; Network = $x.Network; Usable = [double]$usable; Seen = [double]$seen; UsedPct = [double]$pct
+                        DhcpRange = ($ranges -join ', '); DhcpSize = [double]$rangeSize; Leases = [double]$leases; ReservedIPs = [double]$resv
+                        _Start = [double]$x.Start; _End = [double]$x.End; _Color = $(if ($pct -ge 90) { 'red' } elseif ($pct -ge 75) { 'amber' } else { '' })
+                    })
+            }
+        }
+        foreach ($pair in @(@('Hosts', $hosts.ToArray()), @('Subnets', $subnets.ToArray()), @('Cleanup', $cleanup.ToArray()), @('Health', $health.ToArray()))) {
+            $Inv | Add-Member -NotePropertyName $pair[0] -NotePropertyValue $pair[1] -Force
+        }
+    }
+
+    # --------------------------------------------------------------------------- history: snapshot and changes between loads
+    function Get-FNSSnapshotMap {
+        param($Inv)
+        $map = @{}
+        foreach ($e in $Inv.Entries) { if ($e.Role -in @('Authoritative', 'Transit', 'Reference')) { $map["NET|$($e.Firewall)|$($e.Category) $($e.Object)|$($e.Network)"] = '' } }
+        foreach ($v in $Inv.Vpns) { $map["VPN|$($v.Firewall)|$($v.VPN)"] = "peer $($v.Peer); $($v.EffectiveNetworks)" }
+        foreach ($p in $Inv.PublicRows) { if ($p.IP) { $map["PUB|$($p.Firewall)|$($p.IP)"] = "$($p.Usage) $($p.Objects)".Trim() } }
+        $map
+    }
+
+    function Update-FNSChanges {
+        <#
+        .SYNOPSIS
+            Saves the snapshot of this load (derived data, never API responses) in OutputFolder\history and compares it with the previous one.
+        #>
+        param($Inv, $Cfg)
+        $rows = New-Object System.Collections.Generic.List[object]
+        $since = ''
+        $dir = Join-Path (Get-FNSOutputFolder $Cfg) 'history'
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        $prev = Get-ChildItem -Path $dir -Filter 'snapshot_*.json' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
+        $cur = Get-FNSSnapshotMap $Inv
+        $file = Join-Path $dir ('snapshot_{0:yyyy-MM-dd_HHmmss}.json' -f $Inv.Generated)
+        ([pscustomobject]@{ Generated = $Inv.Generated.ToString('yyyy-MM-dd HH:mm'); Items = $cur }) | ConvertTo-Json -Depth 4 -Compress | Set-Content -Path $file -Encoding UTF8
+        $keep = [int]$Cfg.HistoryKeep; if ($keep -le 0) { $keep = 50 }
+        Get-ChildItem -Path $dir -Filter 'snapshot_*.json' | Sort-Object Name -Descending | Select-Object -Skip $keep | Remove-Item -Force -ErrorAction SilentlyContinue
+        if ($prev) {
+            $old = Get-Content -Path $prev.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+            $since = "$($old.Generated)"
+            $oldMap = @{}
+            foreach ($prop in $old.Items.PSObject.Properties) { $oldMap[$prop.Name] = "$($prop.Value)" }
+            $areas = @{ NET = (T 'chg.net'); VPN = (T 'chg.vpn'); PUB = (T 'chg.pub') }
+            $add = {
+                param([string]$Key, [string]$Kind, [string]$Before, [string]$After, [string]$Color)
+                $parts = $Key.Split('|')
+                $obj = ($parts[2..($parts.Count - 1)] -join '  ')
+                $rows.Add([pscustomobject]@{ Change = $Kind; Area = $areas[$parts[0]]; Firewall = $parts[1]; Object = $obj; Before = $Before; After = $After; _Color = $Color })
+            }
+            foreach ($k in ($cur.Keys | Sort-Object)) {
+                if (-not $oldMap.ContainsKey($k)) { & $add $k (T 'chg.added') '' $cur[$k] 'green' }
+                elseif ($oldMap[$k] -ne $cur[$k]) { & $add $k (T 'chg.changed') $oldMap[$k] $cur[$k] 'amber' }
+            }
+            foreach ($k in ($oldMap.Keys | Sort-Object)) { if (-not $cur.ContainsKey($k)) { & $add $k (T 'chg.removed') $oldMap[$k] '' 'red' } }
+        }
+        [pscustomobject]@{ Rows = $rows.ToArray(); Since = $since }
+    }
+
     # --------------------------------------------------------------------------- tables (tabs / export)
     function New-FNSOverviewRow {
         param([string]$Metric, $Names, [hashtable]$Values, $Total, [switch]$Section)
@@ -1602,6 +2003,24 @@ public static class FnsCertPolicy {
         $vals = @{}; $tot = 0
         foreach ($nm in $names) { $c = 0; foreach ($v in $Inv.Vpns) { if ($v.Firewall -eq $nm) { $c += $v.NumEffective } }; $vals[$nm] = $c; $tot += $c }
         $rows.Add((New-FNSOverviewRow (T 'ov.vpnNets') $names $vals $tot))
+        foreach ($def in @(
+                @('ov.vpnUp', { $_.State -eq 'up' }),
+                @('ov.vpnPartial', { $_.State -eq 'partial' }),
+                @('ov.vpnDown', { $_.State -eq 'down' }))) {
+            $res = & $count $def[1] $Inv.Vpns
+            $rows.Add((New-FNSOverviewRow (T $def[0]) $names $res[0] $res[1]))
+        }
+
+        $rows.Add((New-FNSOverviewRow (T 'ov.ipam') $names $null $null -Section))
+        foreach ($def in @(
+                @('ov.hosts', { $true }, $Inv.Hosts),
+                @('ov.subnetsFull', { $_.UsedPct -ge 90 }, $Inv.Subnets),
+                @('ov.cleanup', { $true }, $Inv.Cleanup),
+                @('ov.licWarn', { $_._Color -in @('red', 'amber') }, $Inv.Health))) {
+            $res = & $count $def[1] $def[2]
+            $rows.Add((New-FNSOverviewRow (T $def[0]) $names $res[0] $res[1]))
+        }
+        if ($Inv.ChangesSince) { $rows.Add((New-FNSOverviewRow (T 'ov.changes' $Inv.ChangesSince) $names $null @($Inv.Changes).Count)) }
 
         $rows.Add((New-FNSOverviewRow (T 'ov.conf') $names $null $null -Section))
         $vals = @{}; $tot = 0
@@ -1646,20 +2065,27 @@ public static class FnsCertPolicy {
         param($Inv, $Cfg)
         $tables = [ordered]@{}
         $tables[(T 'tab.overview')] = Get-FNSOverviewRows $Inv
+        $tables[(T 'tab.changes')] = @($Inv.Changes)
         $tables[(T 'tab.networks')] = @($Inv.Entries | ForEach-Object {
                 [pscustomobject]@{ Firewall = $_.Firewall; VDOM = $_.Vdom; Network = $_.Network; Category = $_.Category; Role = $_.Role
                     Object = $_.Object; Detail = $_.Detail; Source = $_.Source; _Start = [double]$_.Start; _End = [double]$_.End }
             })
         $tables[(T 'tab.vpn')] = @($Inv.Vpns | ForEach-Object {
-                [pscustomobject]@{ Firewall = $_.Firewall; VDOM = $_.Vdom; VPN = $_.VPN; Peer = $_.Peer; Interface = $_.Interface; Phase2 = $_.Phase2
+                [pscustomobject]@{ Firewall = $_.Firewall; VDOM = $_.Vdom; VPN = $_.VPN; Peer = $_.Peer; Status = $_.Status; Phase2Up = $_.Phase2Up; TrafficMB = $_.TrafficMB
+                    Interface = $_.Interface; Phase2 = $_.Phase2
                     EffectiveNetworks = $_.EffectiveNetworks; Method = $_.Method; Selectors = $_.Selectors; Routes = $_.Routes; Policies = $_.Policies
-                    LocalSelectors = $_.LocalSelectors; Notes = $_.Notes; Comment = $_.Comment; _Key = "$($_.Firewall)|$($_.Vdom)|$($_.VPN)" }
+                    LocalSelectors = $_.LocalSelectors; Notes = $_.Notes; IKE = $_.IKE; Phase1 = $_.Phase1; Phase2Params = $_.Phase2Params; Comment = $_.Comment
+                    _Key = "$($_.Firewall)|$($_.Vdom)|$($_.VPN)"; _Color = $_._Color }
             })
         $tables[(T 'tab.public')] = $Inv.PublicRows
+        $tables[(T 'tab.subnets')] = @($Inv.Subnets)
+        $tables[(T 'tab.hosts')] = @($Inv.Hosts | Sort-Object _Start)
         $tables[(T 'tab.conflicts')] = @($Inv.Conflicts | ForEach-Object {
                 [pscustomobject]@{ Severity = $_.Severity; NetworkA = $_.NetworkA; FirewallA = $_.FirewallA; TargetA = $_.TargetA
                     NetworkB = $_.NetworkB; FirewallB = $_.FirewallB; TargetB = $_.TargetB; Note = $_.Note; _Start = [double]$_.Start; _End = [double]$_.End }
             })
+        $tables[(T 'tab.cleanup')] = @($Inv.Cleanup)
+        $tables[(T 'tab.health')] = @($Inv.Health)
         $free = New-Object System.Collections.Generic.List[object]
         foreach ($p in $Inv.Pools) {
             foreach ($n in (Get-FreeCidrs $p.Start $p.End)) {
@@ -1775,7 +2201,7 @@ public static class FnsCertPolicy {
         $list = New-Object System.Collections.Generic.List[object]
         foreach ($fw in $Cfg.Firewalls) { $list.Add((Get-FNSFirewallRaw $fw)) }
         $script:FNS_Raw = $list.ToArray()
-        Update-FNSInventory $Cfg
+        Update-FNSInventory $Cfg -Collected
     }
 
     function Update-FNSInventory {
@@ -1783,8 +2209,16 @@ public static class FnsCertPolicy {
         .SYNOPSIS
             Rebuilds inventory and tables from $script:FNS_Raw (after a change to the reservations). Returns @{ Inv; Tables }.
         #>
-        param($Cfg)
+        param($Cfg, [switch]$Collected)
         $script:FNS_Inv = Build-FNSInventory -RawList $script:FNS_Raw -Reservations (Read-FNSReservations $Cfg) -Cfg $Cfg
+        Build-FNSExtras -RawList $script:FNS_Raw -Inv $script:FNS_Inv -Cfg $Cfg
+        if ($Collected) {
+            try { $script:FNS_Changes = Update-FNSChanges -Inv $script:FNS_Inv -Cfg $Cfg }
+            catch { Write-FNSLog (T 'err.generic' $_.Exception.Message) 'WARN'; $script:FNS_Changes = $null }
+        }
+        $chg = if ($script:FNS_Changes) { $script:FNS_Changes } else { [pscustomobject]@{ Rows = @(); Since = '' } }
+        $script:FNS_Inv | Add-Member -NotePropertyName Changes -NotePropertyValue $chg.Rows -Force
+        $script:FNS_Inv | Add-Member -NotePropertyName ChangesSince -NotePropertyValue $chg.Since -Force
         $tables = Get-FNSTables -Inv $script:FNS_Inv -Cfg $Cfg
         $script:FNS_Tables = $tables
         $nConf = @($script:FNS_Inv.Conflicts | Where-Object { $_.Severity -eq 'Conflict' }).Count
@@ -2285,6 +2719,19 @@ function New-FNSGrid {
                 $row = $evtArgs.Row.Item
                 if ($row -and "$($row['_Section'])" -eq 'S') { $evtArgs.Row.FontWeight = 'Bold'; $evtArgs.Row.Background = $Brush.ConvertFromString('#DCE6F2') }
                 else { $evtArgs.Row.FontWeight = 'Normal'; $evtArgs.Row.ClearValue([System.Windows.Controls.Control]::BackgroundProperty) }
+            })
+    }
+    if ($Table.Columns.Contains('_Color')) {
+        $grid.Add_LoadingRow({
+                param($source, $evtArgs)
+                $row = $evtArgs.Row.Item
+                $color = if ($row) { "$($row['_Color'])" } else { '' }
+                switch ($color) {
+                    'red' { $evtArgs.Row.Background = $Brush.ConvertFromString('#FDE2E2') }
+                    'amber' { $evtArgs.Row.Background = $Brush.ConvertFromString('#FFF4D6') }
+                    'green' { $evtArgs.Row.Background = $Brush.ConvertFromString('#E6F6EA') }
+                    default { $evtArgs.Row.ClearValue([System.Windows.Controls.Control]::BackgroundProperty) }
+                }
             })
     }
     if ($Conflicts) {
