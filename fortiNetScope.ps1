@@ -37,7 +37,7 @@ param(
     [string]$ConfigPath
 )
 
-$FNS_Version = '0.5.0'
+$FNS_Version = '0.6.0'
 $FNS_Repo = 'Thonno/fortiNetScope'
 $FNS_Links = @{
     Repo     = "https://github.com/$FNS_Repo"
@@ -220,6 +220,26 @@ $Core = {
             'btn.find'         = 'Find'
             'find.result'      = '{0}  free, in block {1}'
             'find.found'       = '{0} free /{1} networks found'
+            'find.hosts'       = 'Hosts needed'
+            'tip.hosts'        = 'Number of hosts; the size of the network is calculated (network and broadcast excluded)'
+            'find.growth'      = 'Growth'
+            'find.hostsResult' = '{0} addresses -> /{1} ({2} usable)'
+            'btn.toPlan'       = 'Plan'
+            'tip.toPlan'       = 'Open this network in the subnet planner'
+            'plan.title'       = 'Subnet planner: divide and join (like a visual subnet calculator)'
+            'plan.base'        = 'Network'
+            'btn.planLoad'     = 'Open'
+            'btn.planReset'    = 'Reset'
+            'plan.info'        = '{0}: {1} subnets. Select a row to reserve it above.'
+            'plan.subnet'      = 'Subnet'
+            'plan.netmask'     = 'Netmask'
+            'plan.range'       = 'Usable range'
+            'plan.usable'      = 'Hosts'
+            'plan.status'      = 'Status'
+            'plan.used'        = 'used: {0}'
+            'plan.partial'     = 'partly used: {0}'
+            'btn.divide'       = 'Divide'
+            'btn.join'         = 'Join'
             'find.reserveHdr'  = 'Reserve a network (select it above or type it)'
             'tip.resNote'      = 'Note: customer, purpose, ticket'
             'btn.reserve'      = 'Reserve'
@@ -443,6 +463,26 @@ $Core = {
             'btn.find'         = 'Cerca'
             'find.result'      = '{0}  libera, nel blocco {1}'
             'find.found'       = 'Trovate {0} reti /{1} libere'
+            'find.hosts'       = 'Host necessari'
+            'tip.hosts'        = 'Numero di host; la dimensione della rete viene calcolata (esclusi rete e broadcast)'
+            'find.growth'      = 'Crescita'
+            'find.hostsResult' = '{0} indirizzi -> /{1} ({2} utilizzabili)'
+            'btn.toPlan'       = 'Pianifica'
+            'tip.toPlan'       = 'Apre questa rete nel pianificatore subnet'
+            'plan.title'       = 'Pianificatore subnet: dividi e unisci (come un visual subnet calculator)'
+            'plan.base'        = 'Rete'
+            'btn.planLoad'     = 'Apri'
+            'btn.planReset'    = 'Ripristina'
+            'plan.info'        = '{0}: {1} subnet. Seleziona una riga per riservarla qui sopra.'
+            'plan.subnet'      = 'Subnet'
+            'plan.netmask'     = 'Netmask'
+            'plan.range'       = 'Range utilizzabile'
+            'plan.usable'      = 'Host'
+            'plan.status'      = 'Stato'
+            'plan.used'        = 'usata: {0}'
+            'plan.partial'     = 'in parte usata: {0}'
+            'btn.divide'       = 'Dividi'
+            'btn.join'         = 'Unisci'
             'find.reserveHdr'  = 'Riserva una rete (selezionala sopra o scrivila)'
             'tip.resNote'      = 'Nota: cliente, scopo, ticket'
             'btn.reserve'      = 'Riserva'
@@ -2459,38 +2499,97 @@ $xamlText = @'
         <TabItem x:Name="tabFind">
           <TabItem.Header><TextBlock Text="{{tab.find}}"/></TabItem.Header>
           <Grid Margin="6">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*"/>
-              <ColumnDefinition Width="14"/>
-              <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <DockPanel Grid.Column="0">
-              <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                <TextBlock Text="{{find.size}}" Margin="0,0,4,0"/>
-                <ComboBox x:Name="cmbPrefix" Width="60" Margin="0,0,14,0"/>
-                <TextBlock Text="{{find.within}}" Margin="0,0,6,0"/>
-                <ComboBox x:Name="cmbWithin" Width="170" IsEditable="True" Margin="0,0,14,0"/>
-                <TextBlock Text="{{find.count}}" Margin="0,0,6,0"/>
-                <TextBox x:Name="txtFindCount" Width="40" Text="10" Margin="0,0,14,0"/>
-                <CheckBox x:Name="chkAvoid" Content="{{find.avoid}}" ToolTip="{{tip.avoid}}" IsChecked="True" Margin="0,0,8,0"/>
-                <Button x:Name="btnFind" Content="{{btn.find}}" Style="{StaticResource PrimaryButton}" Margin="6,0,0,0"/>
-              </WrapPanel>
-              <GroupBox DockPanel.Dock="Bottom" Header="{{find.reserveHdr}}" Margin="0,8,0,0">
-                <StackPanel Orientation="Horizontal">
-                  <TextBox x:Name="txtResCidr" Width="160" FontFamily="Consolas"/>
-                  <TextBox x:Name="txtResNote" Width="320" Margin="6,0,0,0" ToolTip="{{tip.resNote}}"/>
-                  <Button x:Name="btnReserve" Content="{{btn.reserve}}"/>
-                </StackPanel>
-              </GroupBox>
-              <ListBox x:Name="lbFound" FontFamily="Consolas" DisplayMemberPath="Label" BorderBrush="#C9D2DE"/>
-            </DockPanel>
-            <DockPanel Grid.Column="2">
-              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                <Button x:Name="btnResDelete" Content="{{btn.resDelete}}" DockPanel.Dock="Right"/>
-                <TextBlock Text="{{res.title}}" FontWeight="SemiBold" Foreground="#0E2A47"/>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*"/>
+              <RowDefinition Height="6"/>
+              <RowDefinition Height="1.3*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <DockPanel Grid.Column="0">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                  <TextBlock Text="{{find.hosts}}" Margin="0,0,6,0"/>
+                  <TextBox x:Name="txtHosts" Width="70" ToolTip="{{tip.hosts}}"/>
+                  <TextBlock Text="{{find.growth}}" Margin="14,0,6,0"/>
+                  <ComboBox x:Name="cmbGrowth" Width="70">
+                    <ComboBoxItem Content="0%" Tag="0"/><ComboBoxItem Content="25%" Tag="25"/><ComboBoxItem Content="50%" Tag="50"/><ComboBoxItem Content="100%" Tag="100"/>
+                  </ComboBox>
+                  <TextBlock x:Name="lblHostsResult" Margin="14,0,0,0" Foreground="#1565C0" FontWeight="SemiBold"/>
+                </WrapPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                  <TextBlock Text="{{find.size}}" Margin="0,0,4,0"/>
+                  <ComboBox x:Name="cmbPrefix" Width="60" Margin="0,0,14,0"/>
+                  <TextBlock Text="{{find.within}}" Margin="0,0,6,0"/>
+                  <ComboBox x:Name="cmbWithin" Width="170" IsEditable="True" Margin="0,0,14,0"/>
+                  <TextBlock Text="{{find.count}}" Margin="0,0,6,0"/>
+                  <TextBox x:Name="txtFindCount" Width="40" Text="10" Margin="0,0,14,0"/>
+                  <CheckBox x:Name="chkAvoid" Content="{{find.avoid}}" ToolTip="{{tip.avoid}}" IsChecked="True" Margin="0,0,8,0"/>
+                  <Button x:Name="btnFind" Content="{{btn.find}}" Style="{StaticResource PrimaryButton}" Margin="6,0,0,0"/>
+                </WrapPanel>
+                <GroupBox DockPanel.Dock="Bottom" Header="{{find.reserveHdr}}" Margin="0,8,0,0">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="txtResCidr" Width="160" FontFamily="Consolas"/>
+                    <TextBox x:Name="txtResNote" Width="320" Margin="6,0,0,0" ToolTip="{{tip.resNote}}"/>
+                    <Button x:Name="btnReserve" Content="{{btn.reserve}}"/>
+                    <Button x:Name="btnToPlan" Content="{{btn.toPlan}}" ToolTip="{{tip.toPlan}}"/>
+                  </StackPanel>
+                </GroupBox>
+                <ListBox x:Name="lbFound" FontFamily="Consolas" DisplayMemberPath="Label" BorderBrush="#C9D2DE"/>
               </DockPanel>
-              <ContentControl x:Name="ccRes"/>
-            </DockPanel>
+              <DockPanel Grid.Column="2">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                  <Button x:Name="btnResDelete" Content="{{btn.resDelete}}" DockPanel.Dock="Right"/>
+                  <TextBlock Text="{{res.title}}" FontWeight="SemiBold" Foreground="#0E2A47"/>
+                </DockPanel>
+                <ContentControl x:Name="ccRes"/>
+              </DockPanel>
+            </Grid>
+            <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="#E6EAF0"/>
+            <GroupBox Grid.Row="2" Header="{{plan.title}}" Margin="0,4,0,0">
+              <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,2,0,6">
+                  <TextBlock Text="{{plan.base}}" Margin="0,0,6,0" FontWeight="Normal"/>
+                  <TextBox x:Name="txtPlanBase" Width="160" FontFamily="Consolas"/>
+                  <Button x:Name="btnPlanLoad" Content="{{btn.planLoad}}"/>
+                  <Button x:Name="btnPlanReset" Content="{{btn.planReset}}"/>
+                  <TextBlock x:Name="lblPlanInfo" Margin="14,0,0,0" Foreground="#5B6B80" FontWeight="Normal"/>
+                </WrapPanel>
+                <DataGrid x:Name="dgPlan" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserSortColumns="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E6EAF0" BorderBrush="#C9D2DE"
+                          SelectionMode="Single" SelectionUnit="FullRow" FontWeight="Normal">
+                  <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Color}" Value="red"><Setter Property="Background" Value="#FDE2E2"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Color}" Value="amber"><Setter Property="Background" Value="#FFF4D6"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Color}" Value="green"><Setter Property="Background" Value="#E6F6EA"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </DataGrid.RowStyle>
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="{{plan.subnet}}" Binding="{Binding Subnet}" FontFamily="Consolas" FontWeight="SemiBold"/>
+                    <DataGridTextColumn Header="{{plan.netmask}}" Binding="{Binding Netmask}" FontFamily="Consolas"/>
+                    <DataGridTextColumn Header="{{plan.range}}" Binding="{Binding Range}" FontFamily="Consolas"/>
+                    <DataGridTextColumn Header="{{plan.usable}}" Binding="{Binding Usable}"/>
+                    <DataGridTemplateColumn Header="">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                          <StackPanel Orientation="Horizontal">
+                            <Button Content="{{btn.divide}}" Tag="{Binding Key}" Uid="divide" IsEnabled="{Binding CanDivide}" Padding="8,0" Margin="2,1,4,1"/>
+                            <Button Content="{{btn.join}}" Tag="{Binding Key}" Uid="join" IsEnabled="{Binding CanJoin}" Padding="8,0" Margin="0,1,2,1"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{{plan.status}}" Binding="{Binding Status}" Width="*"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+              </DockPanel>
+            </GroupBox>
           </Grid>
         </TabItem>
       </TabControl>
@@ -2856,6 +2955,7 @@ function Show-FNSData($Result) {
     $ui.cmbWithin.ItemsSource = @((T 'find.allPools')) + @($Result.Inv.Pools | ForEach-Object { $_.Cidr })
     if (-not $ui.cmbWithin.Text) { $ui.cmbWithin.SelectedIndex = 0 }
     Update-ReservationGrid
+    Show-FNSPlan
     Set-Busy $false $null
     Set-FNSFilter
 }
@@ -3029,7 +3129,7 @@ $ui.tvSpace.Add_SelectedItemChanged({
     })
 
 # ---------------------------------------------------------------- find a network / reservations
-$ui.cmbPrefix.ItemsSource = @(16..30)
+$ui.cmbPrefix.ItemsSource = @(8..30)
 $ui.cmbPrefix.SelectedItem = 24
 
 function Update-ReservationGrid {
@@ -3042,6 +3142,126 @@ function Update-ReservationGrid {
     $script:ResGrid = New-FNSGrid -Table $dt
     $ui.ccRes.Content = $script:ResGrid
 }
+
+# ---------------------------------------------------------------- hosts -> size, subnet planner
+$ui.cmbGrowth.SelectedIndex = 1
+
+function Get-FNSPrefixForHosts([int64]$Hosts) {
+    for ($p = 30; $p -ge 8; $p--) { if (((Get-BlockSize $p) - 2) -ge $Hosts) { return $p } }
+    8
+}
+
+function Update-FNSHostsSize {
+    $h = 0
+    if (-not [int]::TryParse("$($ui.txtHosts.Text)".Trim(), [ref]$h) -or $h -le 0) { $ui.lblHostsResult.Text = ''; return }
+    $growth = 0; [void][int]::TryParse("$($ui.cmbGrowth.SelectedItem.Tag)", [ref]$growth)
+    [int64]$needed = [math]::Ceiling($h * (1 + $growth / 100.0))
+    $p = Get-FNSPrefixForHosts $needed
+    $ui.cmbPrefix.SelectedItem = $p
+    $ui.lblHostsResult.Text = T 'find.hostsResult' @($needed, $p, ((Get-BlockSize $p) - 2))
+}
+$ui.txtHosts.Add_TextChanged({ Update-FNSHostsSize })
+$ui.cmbGrowth.Add_SelectionChanged({ Update-FNSHostsSize })
+$ui.txtHosts.Add_KeyDown({
+        param($source, $evtArgs)
+        if ($evtArgs.Key -eq 'Return') { $ui.btnFind.RaiseEvent((New-Object System.Windows.RoutedEventArgs ([System.Windows.Controls.Button]::ClickEvent))) }
+    })
+
+$script:PlanBase = $null
+$script:PlanLeaves = New-Object System.Collections.Generic.List[object]
+
+function Show-FNSPlan {
+    if (-not $script:PlanBase) { $ui.dgPlan.ItemsSource = $null; $ui.lblPlanInfo.Text = ''; return }
+    $rows = New-Object System.Collections.Generic.List[object]
+    foreach ($leaf in ($script:PlanLeaves | Sort-Object Start)) {
+        [int64]$size = Get-BlockSize $leaf.Prefix
+        [int64]$leafEnd = $leaf.Start + $size - 1
+        $usable = if ($leaf.Prefix -ge 32) { 1 } elseif ($leaf.Prefix -eq 31) { 2 } else { $size - 2 }
+        [int64]$firstIp = if ($leaf.Prefix -ge 31) { $leaf.Start } else { $leaf.Start + 1 }
+        [int64]$lastIp = if ($leaf.Prefix -ge 31) { $leafEnd } else { $leafEnd - 1 }
+        $status = ''; $color = ''
+        if ($script:HasData -and $script:FNS_Inv) {
+            $m = Measure-Usage $leaf.Start $leafEnd 1
+            $users = New-Object System.Collections.Generic.List[string]
+            foreach ($e in $script:FNS_Inv.Entries) {
+                if ($e.Role -in $script:FNS_UsedRoles -and $e.Start -le $leafEnd -and $leaf.Start -le $e.End) {
+                    $users.Add(('{0} {1} {2}' -f $e.Network, $e.Firewall, $e.Object).Trim())
+                    if ($users.Count -ge 3) { $users.Add('...'); break }
+                }
+            }
+            if ($m.Used -eq 0) { $status = T 'map.free'; $color = 'green' }
+            elseif ($m.Used -ge $size) { $status = T 'plan.used' ($users -join ', '); $color = 'red' }
+            else { $status = T 'plan.partial' ($users -join ', '); $color = 'amber' }
+            foreach ($d in $script:FNS_Inv.Discouraged) { if ($d.Start -le $leafEnd -and $leaf.Start -le $d.End) { $status += '  ' + (T 'map.disc'); if ($color -eq 'green') { $color = 'amber' }; break } }
+        }
+        $rows.Add([pscustomobject]@{
+                Key = "$($leaf.Start)/$($leaf.Prefix)"
+                Subnet = ('{0}/{1}' -f (ConvertFrom-IpInt $leaf.Start), $leaf.Prefix)
+                Netmask = (ConvertFrom-IpInt ([int64]4294967295 - ($size - 1)))
+                Range = ('{0} - {1}' -f (ConvertFrom-IpInt $firstIp), (ConvertFrom-IpInt $lastIp))
+                Usable = "$usable"
+                Status = $status; Color = $color
+                CanDivide = ($leaf.Prefix -lt 30)
+                CanJoin = ($leaf.Prefix -gt $script:PlanBase.Prefix)
+            })
+    }
+    $ui.dgPlan.ItemsSource = $rows.ToArray()
+    $ui.lblPlanInfo.Text = T 'plan.info' @($script:PlanBase.Cidr, $rows.Count)
+}
+
+function Open-FNSPlan([string]$Text) {
+    $n = ConvertTo-Net $Text
+    if (-not $n -or $n.Prefix -lt 8) { Show-Msg (T 'msg.badCidr' $Text) (T 'title.error') 'OK' 'Warning' | Out-Null; return }
+    $script:PlanBase = $n
+    $ui.txtPlanBase.Text = $n.Cidr
+    $script:PlanLeaves.Clear()
+    $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]$n.Start; Prefix = [int]$n.Prefix })
+    Show-FNSPlan
+}
+
+function Find-FNSPlanLeaf([string]$Key) {
+    foreach ($leaf in $script:PlanLeaves) { if ("$($leaf.Start)/$($leaf.Prefix)" -eq $Key) { return $leaf } }
+    $null
+}
+
+function Invoke-FNSPlanDivide([string]$Key) {
+    $leaf = Find-FNSPlanLeaf $Key
+    if (-not $leaf -or $leaf.Prefix -ge 30) { return }
+    [void]$script:PlanLeaves.Remove($leaf)
+    $half = Get-BlockSize ($leaf.Prefix + 1)
+    $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]$leaf.Start; Prefix = [int]($leaf.Prefix + 1) })
+    $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]($leaf.Start + $half); Prefix = [int]($leaf.Prefix + 1) })
+    Show-FNSPlan
+}
+
+function Invoke-FNSPlanJoin([string]$Key) {
+    $leaf = Find-FNSPlanLeaf $Key
+    if (-not $leaf -or $leaf.Prefix -le $script:PlanBase.Prefix) { return }
+    $parentPrefix = $leaf.Prefix - 1
+    [int64]$parentSize = Get-BlockSize $parentPrefix
+    [int64]$parentStart = $leaf.Start - ($leaf.Start % $parentSize)
+    [int64]$parentEnd = $parentStart + $parentSize - 1
+    foreach ($old in @($script:PlanLeaves | Where-Object { $_.Start -ge $parentStart -and $_.Start -le $parentEnd })) { [void]$script:PlanLeaves.Remove($old) }
+    $script:PlanLeaves.Add([pscustomobject]@{ Start = $parentStart; Prefix = [int]$parentPrefix })
+    Show-FNSPlan
+}
+
+$ui.dgPlan.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [System.Windows.RoutedEventHandler] {
+        param($source, $evtArgs)
+        $btn = $evtArgs.OriginalSource
+        if (-not ($btn -is [System.Windows.Controls.Button]) -or -not $btn.Tag) { return }
+        try {
+            if ($btn.Uid -eq 'divide') { Invoke-FNSPlanDivide "$($btn.Tag)" } elseif ($btn.Uid -eq 'join') { Invoke-FNSPlanJoin "$($btn.Tag)" }
+        } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null }
+    })
+$ui.dgPlan.Add_SelectionChanged({ $row = $ui.dgPlan.SelectedItem; if ($row -and $row.Subnet) { $ui.txtResCidr.Text = $row.Subnet } })
+$ui.btnPlanLoad.Add_Click({ try { Open-FNSPlan $ui.txtPlanBase.Text } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null } })
+$ui.btnPlanReset.Add_Click({ if ($script:PlanBase) { Open-FNSPlan $script:PlanBase.Cidr } })
+$ui.btnToPlan.Add_Click({ if ($ui.txtResCidr.Text.Trim()) { try { Open-FNSPlan $ui.txtResCidr.Text } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null } } })
+$ui.txtPlanBase.Add_KeyDown({
+        param($source, $evtArgs)
+        if ($evtArgs.Key -eq 'Return') { $ui.btnPlanLoad.RaiseEvent((New-Object System.Windows.RoutedEventArgs ([System.Windows.Controls.Button]::ClickEvent))) }
+    })
 
 $ui.btnFind.Add_Click({
         if (-not $script:HasData) { Show-Msg (T 'msg.noData') (T 'title.error') 'OK' 'Warning' | Out-Null; return }
@@ -3060,7 +3280,7 @@ $ui.btnFind.Add_Click({
             $ui.lblStatus.Text = T 'find.found' @($res.Count, $p)
         } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null }
     })
-$ui.lbFound.Add_SelectionChanged({ if ($ui.lbFound.SelectedItem) { $ui.txtResCidr.Text = $ui.lbFound.SelectedItem.Cidr } })
+$ui.lbFound.Add_SelectionChanged({ if ($ui.lbFound.SelectedItem) { $ui.txtResCidr.Text = $ui.lbFound.SelectedItem.Cidr; $ui.txtPlanBase.Text = $ui.lbFound.SelectedItem.Cidr } })
 
 $ui.btnReserve.Add_Click({
         if (-not $script:HasData) { Show-Msg (T 'msg.noData') (T 'title.error') 'OK' 'Warning' | Out-Null; return }

@@ -30,7 +30,7 @@ Sola lettura: invia solo richieste `GET` alla REST API di FortiOS con un token r
 | SPAZIO_LIBERO | Blocchi liberi di ogni pool, aggregati |
 | RISERVATE | Reti riservate |
 | MAPPA_INDIRIZZI | Albero 10/8, 172.16/12, 192.168/16 → /16 → /24, colorato libero / in parte usato / pieno; per un blocco, le reti che lo occupano e i blocchi liberi |
-| TROVA_RETE | Prime subnet libere della dimensione richiesta, dentro un pool o un CIDR, evitando i range dei router domestici; pulsante *Riserva* |
+| TROVA_RETE | **Host necessari** (+ margine di crescita) → dimensione della rete; prime subnet libere di quella dimensione, dentro un pool o un CIDR, evitando i range dei router domestici; *Riserva*. **Pianificatore subnet**: apri una rete e *Dividi* / *Unisci* come un visual subnet calculator, con netmask, range utilizzabile, host e se ogni subnet è libera o usata (e da cosa) |
 
 La casella di ricerca filtra il tab corrente. Scrivendo un IP o un CIDR (es. `10.20.5.7`) mostra le righe la cui rete lo contiene; nel tab VPN mostra le VPN che lo raggiungono. Doppio clic su una riga per vederne tutti i campi.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-11-27
+- FIND_NETWORK: **Hosts needed** with a growth margin (0 / 25 / 50 / 100%) sets the size of the network (e.g. 50 hosts + 25% -> /25, 126 usable); Enter runs the search. Sizes from /8 to /30
+- **Subnet planner** (like a visual subnet calculator): open a network (typed, found or from *Plan*), *Divide* it in halves and *Join* it back; each subnet shows netmask, usable range, hosts and its state on the firewalls (free green, partly used amber, used red, with the networks that use it; discouraged ranges marked). Selecting a subnet fills the *Reserve* box
+
 ## 0.5.0 - 2026-11-27
 - **VPN status** in the VPN tab (monitor/vpn/ipsec): up / partially up / down, phase2 up, traffic in/out MB; dialup VPNs show the connected clients. Down rows red, partial amber. OVERVIEW counts VPNs up / partially up / down
 - **VPN parameters** in the VPN tab: IKE version, phase1 (proposal, DH, key life, mode, DPD, local/peer ID) and phase2 (proposal, PFS, DH, key life). Never the PSK

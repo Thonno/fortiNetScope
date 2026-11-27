@@ -30,7 +30,7 @@ Read-only: it only sends `GET` requests to the FortiOS REST API with a read-only
 | FREE_SPACE | Free blocks of each pool, aggregated |
 | RESERVED | Networks you reserved |
 | ADDRESS_MAP | Tree 10/8, 172.16/12, 192.168/16 → /16 → /24, coloured free / partly used / full; for a block, the networks that occupy it and its free blocks |
-| FIND_NETWORK | First free subnets of the size you need, inside a pool or a CIDR, avoiding home-router ranges; *Reserve* button |
+| FIND_NETWORK | **Hosts needed** (+ growth margin) → size of the network; first free subnets of that size, inside a pool or a CIDR, avoiding home-router ranges; *Reserve*. **Subnet planner**: open a network and *Divide* / *Join* it like a visual subnet calculator, with netmask, usable range, hosts and whether each subnet is free or used (and by what) |
 
 The search box filters the current tab. Type an IP or a CIDR (e.g. `10.20.5.7`) to see the rows whose network contains it; on the VPN tab it shows the VPNs that reach it. Double-click a row for all its fields.
 
