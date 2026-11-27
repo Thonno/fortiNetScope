@@ -1,0 +1,38 @@
+﻿{
+  "Language": "it",
+  "Firewalls": [
+    {
+      "Name": "FGT-EDGE",
+      "Host": "192.0.2.1",
+      "Port": 443,
+      "Vdoms": [ "root" ],
+      "TokenEnc": "",
+      "SkipCertCheck": true
+    },
+    {
+      "Name": "FGT-VPN",
+      "Host": "192.0.2.2",
+      "Port": 443,
+      "Vdoms": [ "root" ],
+      "TokenEnc": "",
+      "SkipCertCheck": true
+    }
+  ],
+  "Pools": [ "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16" ],
+  "Discouraged": [
+    "192.168.0.0/24   # home routers",
+    "192.168.1.0/24   # ISP routers (TIM, Vodafone, WindTre, Fastweb, Iliad)",
+    "192.168.2.0/24   # home routers",
+    "192.168.8.0/24   # 4G/5G routers",
+    "192.168.10.0/24  # home routers",
+    "192.168.100.0/24 # modem / ONT",
+    "192.168.178.0/24 # FRITZ!Box",
+    "10.0.0.0/24      # home routers",
+    "10.0.1.0/24      # home routers",
+    "172.17.0.0/16    # Docker default bridge",
+    "172.18.0.0/16    # Docker user-defined networks"
+  ],
+  "OutputFolder": "",
+  "ReservedFile": "reserved.json",
+  "RetentionDays": 90
+}
