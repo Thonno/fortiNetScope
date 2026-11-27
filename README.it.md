@@ -20,6 +20,7 @@ Sola lettura: invia solo richieste `GET` alla REST API di FortiOS con un token r
 | PANORAMICA | Per firewall: modello, FortiOS, errori API, reti per tipo, VPN, VPN senza route o policy, conflitti, uso dei pool, /24 libere |
 | RETI | Ogni rete e dove si trova: interfacce (IP secondari, VLAN, tunnel), route, selector / route / policy / reti effettive delle VPN, VIP, IP pool, riservate |
 | VPN | Una riga per phase1: peer, **reti effettive**, metodo, selector phase2, route sul tunnel, ID delle policy, selector locali, note |
+| IP_PUBBLICI | Ogni indirizzo delle reti WAN: IP dell'interfaccia, gateway, VIP (con NAT e policy che li usano), IP pool, liberi. Gli indirizzi pubblici di VIP / IP pool fuori dalle WAN compaiono come *instradato* |
 | CONFLITTI | Sovrapposizioni tra firewall diversi, con la destinazione di ciascun lato |
 | SPAZIO_LIBERO | Blocchi liberi di ogni pool, aggregati |
 | RISERVATE | Reti riservate |
@@ -42,6 +43,12 @@ Molte VPN dichiarano selector larghi (es. `10.0.0.0/8`) ma instradano nel tunnel
 - le route sul tunnel fuori dai selector sono segnalate nelle note
 
 Solo le reti effettive occupano spazio e vengono controllate per i conflitti.
+
+### WAN e VIP
+
+- Una **WAN** è un'interfaccia con IP pubblico e ruolo `wan`, oppure con una static route di default (`0.0.0.0/0`) su di essa.
+- VIP e IP pool dentro una rete di interfaccia interna dello stesso firewall non vengono elencati (ovvi e interni). Quelli sulle WAN, o altrove, sì.
+- Un VIP è *usato* quando una policy accept lo ha (o ha il suo VIP group) come destinazione; la PANORAMICA conta i VIP non usati da nessuna policy.
 
 ### Ruoli
 
@@ -114,7 +121,7 @@ Creato accanto allo script al primo avvio (`config.sample.json` è un esempio). 
 
 ## Endpoint API (solo GET)
 
-`monitor/system/status`, `cmdb/system/interface`, `cmdb/system/zone`, `cmdb/vpn.ipsec/phase1-interface`, `cmdb/vpn.ipsec/phase2-interface`, `cmdb/firewall/address`, `cmdb/firewall/addrgrp`, `cmdb/router/static`, `cmdb/firewall/policy`, `cmdb/firewall/vip`, `cmdb/firewall/ippool`, `monitor/router/ipv4`.
+`monitor/system/status`, `cmdb/system/interface`, `cmdb/system/zone`, `cmdb/vpn.ipsec/phase1-interface`, `cmdb/vpn.ipsec/phase2-interface`, `cmdb/firewall/address`, `cmdb/firewall/addrgrp`, `cmdb/router/static`, `cmdb/firewall/policy`, `cmdb/firewall/vip`, `cmdb/firewall/vipgrp`, `cmdb/firewall/ippool`, `monitor/router/ipv4`.
 
 Le risposte API non vengono mai scritte su disco (la phase1 contiene il PSK cifrato).
 
@@ -133,6 +140,8 @@ Le risposte API non vengono mai scritte su disco (la phase1 contiene il PSK cifr
 - Address FQDN, geography e dynamic non sono traducibili in reti
 - Le interfacce in DHCP / PPPoE non hanno l'IP in configurazione
 - "Libera" significa non presente sui firewall configurati e non riservata
+- L'uso dei VIP guarda solo le firewall policy: con central NAT o NGFW policy-based un VIP può essere usato senza comparire lì
+- Le reti WAN più grandi di /22 non vengono espanse indirizzo per indirizzo
 
 ## Licenza
 

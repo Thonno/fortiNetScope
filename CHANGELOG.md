@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - 2026-11-27
+- **PUBLIC_IP** tab: every address of the WAN networks (interface with a public IP and role `wan`, or with a static default route on it) with its use: network, broadcast, interface IP, gateway, VIP (NAT and policies that use it), IP pool, free. Public VIP / IP pool addresses outside the WANs are listed as *routed*. OVERVIEW: public addresses, used, free, VIPs used by no policy
+- VIPs and IP pools inside an internal interface network of the same firewall are no longer listed
+- VIPs: NAT detail and the accept policies that use them (also through VIP groups); `extip 0.0.0.0` is shown as the IP of the external interface
+- New endpoint: `cmdb/firewall/vipgrp`
+- WAN interfaces marked `WAN` in NETWORKS
+
 ## 0.3.1 - 2026-11-27
 - Policies whose `dstintf` is a zone (e.g. one zone with all the IPsec tunnels) no longer apply to every tunnel of the zone: a destination counts for a tunnel only when it overlaps that tunnel's routes (or its selectors when it has no routes). Policies with the tunnel itself as `dstintf` are unchanged
 - ADDRESS_MAP: the list of a block shows only the networks that occupy it (no VPN selectors, routes on the tunnel or policy destinations)

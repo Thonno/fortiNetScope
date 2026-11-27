@@ -37,7 +37,7 @@ param(
     [string]$ConfigPath
 )
 
-$FNS_Version = '0.3.1'
+$FNS_Version = '0.4.0'
 $FNS_Repo = 'Thonno/fortiNetScope'
 $FNS_Links = @{
     Repo     = "https://github.com/$FNS_Repo"
@@ -144,6 +144,22 @@ $Core = {
             'tab.conflicts'    = 'CONFLICTS'
             'tab.free'         = 'FREE_SPACE'
             'tab.reserved'     = 'RESERVED'
+            'tab.public'       = 'PUBLIC_IP'
+            'pub.network'      = 'Network'
+            'pub.broadcast'    = 'Broadcast'
+            'pub.gateway'      = 'Gateway'
+            'pub.interface'    = 'Interface IP'
+            'pub.vip'          = 'VIP'
+            'pub.ippool'       = 'IP pool'
+            'pub.free'         = 'Free'
+            'pub.routed'       = 'routed (not on a WAN)'
+            'pub.tooLarge'     = 'larger than /22: not expanded'
+            'det.noPolicy'     = 'not used in any policy'
+            'ov.public'        = 'PUBLIC IP (WAN)'
+            'ov.pubTotal'      = 'Public addresses on the WANs'
+            'ov.pubUsed'       = 'Used (interface, gateway, VIP, IP pool)'
+            'ov.pubFree'       = 'Free'
+            'ov.vipNoPolicy'   = 'VIPs not used in any policy'
             'tab.map'          = 'ADDRESS_MAP'
             'tab.find'         = 'FIND_NETWORK'
             'map.hint'         = 'Green free, orange partly used, red full. Expand a block to go down to /16 and /24.'
@@ -313,6 +329,22 @@ $Core = {
             'tab.conflicts'    = 'CONFLITTI'
             'tab.free'         = 'SPAZIO_LIBERO'
             'tab.reserved'     = 'RISERVATE'
+            'tab.public'       = 'IP_PUBBLICI'
+            'pub.network'      = 'Rete'
+            'pub.broadcast'    = 'Broadcast'
+            'pub.gateway'      = 'Gateway'
+            'pub.interface'    = 'IP interfaccia'
+            'pub.vip'          = 'VIP'
+            'pub.ippool'       = 'IP pool'
+            'pub.free'         = 'Libero'
+            'pub.routed'       = 'instradato (non su una WAN)'
+            'pub.tooLarge'     = 'più grande di /22: non espansa'
+            'det.noPolicy'     = 'non usato in nessuna policy'
+            'ov.public'        = 'IP PUBBLICI (WAN)'
+            'ov.pubTotal'      = 'Indirizzi pubblici sulle WAN'
+            'ov.pubUsed'       = 'Usati (interfaccia, gateway, VIP, IP pool)'
+            'ov.pubFree'       = 'Liberi'
+            'ov.vipNoPolicy'   = 'VIP non usati in nessuna policy'
             'tab.map'          = 'MAPPA_INDIRIZZI'
             'tab.find'         = 'TROVA_RETE'
             'map.hint'         = 'Verde libera, arancio in parte usata, rosso piena. Espandi un blocco per scendere a /16 e /24.'
@@ -410,6 +442,7 @@ $Core = {
             Policies = 'Policy'; LocalSelectors = 'SelectorLocali'; Notes = 'Note'; Comment = 'Commento'; Severity = 'Gravità'
             NetworkA = 'ReteA'; TargetA = 'DestinazioneA'; NetworkB = 'ReteB'; TargetB = 'DestinazioneB'; Note = 'Nota'
             FreeNetwork = 'ReteLibera'; Prefix = 'Prefisso'; Addresses = 'Indirizzi'; Created = 'Creata'; By = 'Da'
+            Usage = 'Uso'; Objects = 'Oggetti'
             Metric = 'Metrica'; TOTAL = 'TOTALE'
         }
     }
@@ -612,6 +645,17 @@ $Core = {
     }
 
     function Get-BlockSize([int]$Prefix) { [int64]1 -shl (32 - $Prefix) }
+
+    function Test-FNSPublicIp([int64]$Ip) {
+        # false for private, CGNAT, loopback, link-local, benchmark and multicast/reserved ranges
+        if (-not $script:FNS_NonPublic) {
+            $script:FNS_NonPublic = @(foreach ($c in '0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16', '198.18.0.0/15', '224.0.0.0/3') {
+                    $n = ConvertTo-Net $c; , @($n.Start, $n.End)
+                })
+        }
+        foreach ($range in $script:FNS_NonPublic) { if ($Ip -ge $range[0] -and $Ip -le $range[1]) { return $false } }
+        $true
+    }
 
     function Get-PrefixFromMask([string]$Mask) {
         $n = ConvertTo-IpInt $Mask
@@ -832,6 +876,7 @@ $Core = {
         static    = '/api/v2/cmdb/router/static'
         policy    = '/api/v2/cmdb/firewall/policy'
         vip       = '/api/v2/cmdb/firewall/vip'
+        vipgrp    = '/api/v2/cmdb/firewall/vipgrp'
         ippool    = '/api/v2/cmdb/firewall/ippool'
         routes    = '/api/v2/monitor/router/ipv4'
     }
@@ -1060,8 +1105,13 @@ public static class FnsCertPolicy {
             return $null
         }
 
+        $intfNets = New-Object System.Collections.Generic.List[object]    # interface networks (Public = WAN with a public IP)
+        $publicUse = New-Object System.Collections.Generic.List[object]   # VIP extip / IP pool ranges, for PUBLIC_IP
+        $vipNoPolicy = @{}
+
         foreach ($r in $RawList) {
             $fw = $r.Name
+            $vipNoPolicy[$fw] = 0
             $seenIntf = New-Object 'System.Collections.Generic.HashSet[string]'
             foreach ($vd in $r.Vdoms.Keys) {
                 $d = $r.Vdoms[$vd]
@@ -1069,6 +1119,13 @@ public static class FnsCertPolicy {
                 $grp = @{}; foreach ($g in $d['addrgrp']) { if ($g.name) { $grp["$($g.name)"] = $g } }
                 $p1Names = New-Object 'System.Collections.Generic.HashSet[string]'
                 foreach ($p in $d['phase1']) { if ($p.name) { [void]$p1Names.Add("$($p.name)") } }
+
+                # default routes: device -> gateway (a port with a public IP and a default route is a WAN)
+                $defaultGw = @{}
+                foreach ($rt in $d['static']) {
+                    if ("$($rt.status)" -eq 'disable' -or "$($rt.blackhole)" -eq 'enable') { continue }
+                    if ("$($rt.dst)" -match '^0\.0\.0\.0[ /]0' -and -not $rt.dstaddr -and $rt.device) { $defaultGw["$($rt.device)"] = "$($rt.gateway)" }
+                }
 
                 # --- interfaces
                 foreach ($i in $d['interface']) {
@@ -1087,8 +1144,17 @@ public static class FnsCertPolicy {
                             $rm = "$($i.'remote-ip')".Trim().Split(' ')
                             if ($rm.Count -eq 2 -and $rm[1] -ne '255.255.255.255') { $n2 = ConvertTo-Net "$hostIp $($rm[1])"; if ($n2) { $net = $n2 } }
                         }
+                        $isWan = $false
+                        try { $isWan = (Test-FNSPublicIp (ConvertTo-IpInt $hostIp)) -and ("$($i.role)" -eq 'wan' -or $defaultGw.ContainsKey("$($i.name)")) } catch { }
+                        if ($net) {
+                            $intfNets.Add([pscustomobject]@{
+                                    Firewall = $fw; Interface = "$($i.name)"; Start = $net.Start; End = $net.End; Prefix = $net.Prefix; Cidr = $net.Cidr
+                                    HostIp = (ConvertTo-IpInt $hostIp); Public = $isWan; Gateway = "$($defaultGw["$($i.name)"])"
+                                })
+                        }
                         $det = Join-FNSDetail @(
                             "IP $hostIp",
+                            $(if ($isWan) { 'WAN' }),
                             $(if (-not $first) { T 'det.secondary' }),
                             "type $($i.type)",
                             $(if ("$($i.type)" -eq 'vlan') { "vlan $($i.vlanid) / $($i.interface)" }),
@@ -1232,11 +1298,41 @@ public static class FnsCertPolicy {
                     }
                 }
 
-                # --- VIP
+                # --- VIP (with the accept policies that use them, directly or through a VIP group)
+                $vipGrp = @{}; foreach ($vg in $d['vipgrp']) { if ($vg.name) { $vipGrp["$($vg.name)"] = $vg } }
+                $vipPol = @{}
+                foreach ($pol in $d['policy']) {
+                    if ("$($pol.status)" -eq 'disable' -or "$($pol.action)" -ne 'accept') { continue }
+                    foreach ($da in $pol.dstaddr) {
+                        if (-not $da) { continue }
+                        $vnames = New-Object System.Collections.Generic.List[string]
+                        $vnames.Add("$($da.name)")
+                        if ($vipGrp.ContainsKey("$($da.name)")) { foreach ($mm in $vipGrp["$($da.name)"].member) { if ($mm -and $mm.name) { $vnames.Add("$($mm.name)") } } }
+                        foreach ($vn in $vnames) {
+                            if (-not $vipPol.ContainsKey($vn)) { $vipPol[$vn] = New-Object System.Collections.Generic.List[string] }
+                            if (-not $vipPol[$vn].Contains("#$($pol.policyid)")) { $vipPol[$vn].Add("#$($pol.policyid)") }
+                        }
+                    }
+                }
                 foreach ($v in $d['vip']) {
                     if ("$($v.type)" -eq 'fqdn') { continue }
-                    foreach ($n in (ConvertFrom-RangeText "$($v.extip)")) {
-                        Add-FNSEntry $entries $fw $vd 'VIP' 'Authoritative' $n $v.name (Join-FNSDetail @("extip $($v.extip)", "extintf $($v.extintf)", "type $($v.type)")) 'vip extip'
+                    $vname = "$($v.name)"
+                    $mappedList = New-Object System.Collections.Generic.List[string]
+                    foreach ($m in $v.mappedip) { if ($m -and $m.range) { $mappedList.Add("$($m.range)") } }
+                    $mapped = $mappedList -join ','
+                    $nat = if ("$($v.portforward)" -eq 'enable') { "$($v.protocol) $($v.extport) -> $($mapped):$($v.mappedport)" } else { "-> $mapped" }
+                    $pols = if ($vipPol.ContainsKey($vname)) { $vipPol[$vname] -join ', ' } else { '' }
+                    if (-not $pols) { $vipNoPolicy[$fw]++ }
+                    $vipDet = Join-FNSDetail @("extip $($v.extip)", "extintf $($v.extintf)", $nat, $(if ($pols) { "policy $pols" } else { T 'det.noPolicy' }))
+                    $extNets = ConvertFrom-RangeText "$($v.extip)"
+                    if ("$($v.extip)" -match '^0\.0\.0\.0$') {
+                        # extip 0.0.0.0: the IP of the external interface
+                        $extNets = New-Object System.Collections.Generic.List[object]
+                        foreach ($x in $intfNets) { if ($x.Firewall -eq $fw -and $x.Interface -eq "$($v.extintf)") { $extNets.Add((New-Net $x.HostIp 32)) } }
+                    }
+                    foreach ($n in $extNets) {
+                        Add-FNSEntry $entries $fw $vd 'VIP' 'Authoritative' $n $vname $vipDet 'vip extip'
+                        $publicUse.Add([pscustomobject]@{ Firewall = $fw; Start = $n.Start; End = $n.End; Kind = 'vip'; Name = $vname; Detail = $nat; Policies = $pols; Extintf = "$($v.extintf)" })
                     }
                     foreach ($m in $v.mappedip) {
                         if (-not $m) { continue }
@@ -1251,6 +1347,7 @@ public static class FnsCertPolicy {
                     try {
                         foreach ($n in (ConvertFrom-Range (ConvertTo-IpInt $ipp.startip) (ConvertTo-IpInt $ipp.endip))) {
                             Add-FNSEntry $entries $fw $vd 'IP Pool' 'Authoritative' $n $ipp.name "$($ipp.startip)-$($ipp.endip); type $($ipp.type)" 'ippool'
+                            $publicUse.Add([pscustomobject]@{ Firewall = $fw; Start = $n.Start; End = $n.End; Kind = 'ippool'; Name = "$($ipp.name)"; Detail = "type $($ipp.type)"; Policies = ''; Extintf = '' })
                         }
                     } catch { }
                 }
@@ -1304,6 +1401,18 @@ public static class FnsCertPolicy {
                 }
             }
         }
+
+        # --- VIP / IP pool inside an internal (non WAN) interface network of the same firewall: obvious, not listed
+        $kept = New-Object System.Collections.Generic.List[object]
+        foreach ($e in $entries) {
+            if ($e.Category -in @('VIP', 'IP Pool')) {
+                $inside = $false
+                foreach ($x in $intfNets) { if (-not $x.Public -and $x.Firewall -eq $e.Firewall -and $x.Start -le $e.Start -and $x.End -ge $e.End) { $inside = $true; break } }
+                if ($inside) { continue }
+            }
+            $kept.Add($e)
+        }
+        $entries = $kept
 
         # --- dedup (same network seen twice for the same object)
         $dedup = New-Object System.Collections.Generic.List[object]
@@ -1375,6 +1484,53 @@ public static class FnsCertPolicy {
         }
         $resCount = 0; foreach ($res in $Reservations) { $resCount++ }
 
+        # --- PUBLIC_IP: every address of the WAN networks, and public VIP / IP pool addresses outside them
+        $publicRows = New-Object System.Collections.Generic.List[object]
+        $makeRow = {
+            param([string]$FwName, [string]$Intf, [string]$NetText, [int64]$Addr, $Wan)
+            $kinds = New-Object System.Collections.Generic.List[string]
+            $objs = New-Object System.Collections.Generic.List[string]
+            $dets = New-Object System.Collections.Generic.List[string]
+            $pols = New-Object System.Collections.Generic.List[string]
+            if ($Wan -and $Wan.Prefix -le 30 -and $Addr -eq $Wan.Start) { $kinds.Add((T 'pub.network')) }
+            elseif ($Wan -and $Wan.Prefix -le 30 -and $Addr -eq $Wan.End) { $kinds.Add((T 'pub.broadcast')) }
+            foreach ($x in $intfNets) { if ($x.Firewall -eq $FwName -and $x.HostIp -eq $Addr) { $kinds.Add((T 'pub.interface')); $objs.Add($x.Interface) } }
+            if ($Wan -and $Wan.Gateway) { try { if ((ConvertTo-IpInt $Wan.Gateway) -eq $Addr) { $kinds.Add((T 'pub.gateway')) } } catch { } }
+            foreach ($u in $publicUse) {
+                if ($u.Firewall -ne $FwName -or $u.Start -gt $Addr -or $u.End -lt $Addr) { continue }
+                $k = if ($u.Kind -eq 'vip') { T 'pub.vip' } else { T 'pub.ippool' }
+                if (-not $kinds.Contains($k)) { $kinds.Add($k) }
+                $objs.Add($u.Name)
+                if ($u.Detail) { $dets.Add("$($u.Name): $($u.Detail)") }
+                if ($u.Kind -eq 'vip') { $pols.Add($(if ($u.Policies) { $u.Policies } else { "$($u.Name): $(T 'det.noPolicy')" })) }
+            }
+            $free = ($kinds.Count -eq 0)
+            if ($free) { $kinds.Add((T 'pub.free')) }
+            [pscustomobject]@{
+                Firewall = $FwName; Interface = $Intf; Network = $NetText; IP = (ConvertFrom-IpInt $Addr); Usage = ($kinds -join ' + ')
+                Objects = ($objs -join ', '); Detail = ($dets -join ' | '); Policies = ($pols -join '; ')
+                _Start = [double]$Addr; _End = [double]$Addr; _Free = $(if ($free) { 'Y' } else { '' })
+            }
+        }
+        foreach ($w in @($intfNets | Where-Object { $_.Public } | Sort-Object Firewall, Start)) {
+            if (($w.End - $w.Start + 1) -gt 1024) {
+                $publicRows.Add([pscustomobject]@{ Firewall = $w.Firewall; Interface = $w.Interface; Network = $w.Cidr; IP = ''; Usage = (T 'pub.tooLarge'); Objects = ''; Detail = ''; Policies = ''; _Start = [double]$w.Start; _End = [double]$w.End; _Free = '' })
+                continue
+            }
+            for ([int64]$a = $w.Start; $a -le $w.End; $a++) { $publicRows.Add((& $makeRow $w.Firewall $w.Interface $w.Cidr $a $w)) }
+        }
+        $seenPub = New-Object 'System.Collections.Generic.HashSet[string]'
+        foreach ($u in @($publicUse | Sort-Object Firewall, Start)) {
+            if (-not (Test-FNSPublicIp $u.Start)) { continue }
+            $covered = $false
+            foreach ($x in $intfNets) { if ($x.Public -and $x.Firewall -eq $u.Firewall -and $x.Start -le $u.Start -and $x.End -ge $u.End) { $covered = $true; break } }
+            if ($covered -or ($u.End - $u.Start) -gt 255) { continue }
+            for ([int64]$a = $u.Start; $a -le $u.End; $a++) {
+                if (-not $seenPub.Add("$($u.Firewall)|$a")) { continue }
+                $publicRows.Add((& $makeRow $u.Firewall $u.Extintf (T 'pub.routed') $a $null))
+            }
+        }
+
         [pscustomobject]@{
             Generated    = Get-Date
             Entries      = $sorted
@@ -1386,6 +1542,8 @@ public static class FnsCertPolicy {
             Discouraged  = Get-DiscouragedNets $Cfg
             Firewalls    = $fwInfo.ToArray()
             Reservations = $resCount
+            PublicRows   = $publicRows.ToArray()
+            VipNoPolicy  = $vipNoPolicy
         }
     }
 
@@ -1452,6 +1610,18 @@ public static class FnsCertPolicy {
         $rows.Add((New-FNSOverviewRow (T 'ov.conflicts') $names $vals $tot))
         $rows.Add((New-FNSOverviewRow (T 'ov.reserved') $names $null $Inv.Reservations))
 
+        $rows.Add((New-FNSOverviewRow (T 'ov.public') $names $null $null -Section))
+        foreach ($def in @(
+                @('ov.pubTotal', { $_.IP }),
+                @('ov.pubUsed', { $_.IP -and $_._Free -ne 'Y' }),
+                @('ov.pubFree', { $_._Free -eq 'Y' }))) {
+            $res = & $count $def[1] $Inv.PublicRows
+            $rows.Add((New-FNSOverviewRow (T $def[0]) $names $res[0] $res[1]))
+        }
+        $vals = @{}; $tot = 0
+        foreach ($nm in $names) { $c = 0; if ($Inv.VipNoPolicy.ContainsKey($nm)) { $c = $Inv.VipNoPolicy[$nm] }; $vals[$nm] = $c; $tot += $c }
+        $rows.Add((New-FNSOverviewRow (T 'ov.vipNoPolicy') $names $vals $tot))
+
         $rows.Add((New-FNSOverviewRow (T 'ov.space') $names $null $null -Section))
         foreach ($p in $Inv.Pools) {
             $size = Get-BlockSize $p.Prefix
@@ -1485,6 +1655,7 @@ public static class FnsCertPolicy {
                     EffectiveNetworks = $_.EffectiveNetworks; Method = $_.Method; Selectors = $_.Selectors; Routes = $_.Routes; Policies = $_.Policies
                     LocalSelectors = $_.LocalSelectors; Notes = $_.Notes; Comment = $_.Comment; _Key = "$($_.Firewall)|$($_.Vdom)|$($_.VPN)" }
             })
+        $tables[(T 'tab.public')] = $Inv.PublicRows
         $tables[(T 'tab.conflicts')] = @($Inv.Conflicts | ForEach-Object {
                 [pscustomobject]@{ Severity = $_.Severity; NetworkA = $_.NetworkA; FirewallA = $_.FirewallA; TargetA = $_.TargetA
                     NetworkB = $_.NetworkB; FirewallB = $_.FirewallB; TargetB = $_.TargetB; Note = $_.Note; _Start = [double]$_.Start; _End = [double]$_.End }
@@ -2097,7 +2268,7 @@ function New-FNSGrid {
             if ($name.StartsWith('_')) { $evtArgs.Cancel = $true; return }
             $evtArgs.Column.Header = $name
             $tbl = $source.ItemsSource.Table
-            if ($tbl.Columns.Contains('_Start') -and $name -in @((Get-FNSHeader 'Network'), (Get-FNSHeader 'NetworkA'), (Get-FNSHeader 'FreeNetwork'))) {
+            if ($tbl.Columns.Contains('_Start') -and $name -in @((Get-FNSHeader 'Network'), (Get-FNSHeader 'NetworkA'), (Get-FNSHeader 'FreeNetwork'), 'IP')) {
                 $evtArgs.Column.SortMemberPath = '_Start'
             }
             if ($evtArgs.PropertyType -eq [double]) {
