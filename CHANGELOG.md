@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 - 2026-11-27
+- Policies whose `dstintf` is a zone (e.g. one zone with all the IPsec tunnels) no longer apply to every tunnel of the zone: a destination counts for a tunnel only when it overlaps that tunnel's routes (or its selectors when it has no routes). Policies with the tunnel itself as `dstintf` are unchanged
+- ADDRESS_MAP: the list of a block shows only the networks that occupy it (no VPN selectors, routes on the tunnel or policy destinations)
+- **Update check**: *Help > Check for updates* asks GitHub for the latest release (new / latest / error). At startup the same check runs in the background and shows a message only if a newer version exists. New setting `CheckUpdatesAtStartup` (default `true`); not used by `-Auto`
+
 ## 0.3.0 - 2026-11-27
 - New GUI in the HybridScope style: menu, dark header, one box per firewall with *Test*, LED and FortiOS version, step chips (Test each firewall > Load data), RVTools-style data tabs, search in the current tab, collapsible log, status bar with progress
 - Data collection, rebuild and export run in a background runspace: the window no longer freezes; *Stop* cancels the running operation

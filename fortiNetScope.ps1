@@ -37,10 +37,12 @@ param(
     [string]$ConfigPath
 )
 
-$FNS_Version = '0.3.0'
+$FNS_Version = '0.3.1'
+$FNS_Repo = 'Thonno/fortiNetScope'
 $FNS_Links = @{
-    Repo   = 'https://github.com/Thonno/fortiNetScope'
-    Author = 'https://github.com/Thonno'
+    Repo     = "https://github.com/$FNS_Repo"
+    Releases = "https://github.com/$FNS_Repo/releases/latest"
+    Author   = 'https://github.com/Thonno'
 }
 
 $AppDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent ([Environment]::GetCommandLineArgs()[0]) }
@@ -67,6 +69,13 @@ $Core = {
             'menu.exit'        = 'Exit'
             'menu.help'        = '_Help'
             'menu.docs'        = 'Documentation'
+            'menu.updates'     = 'Check for updates'
+            'title.updates'    = 'Updates'
+            'upd.checking'     = 'Checking for updates...'
+            'upd.new'          = "fortiNetScope {0} is available (you have {1}).`n`nOpen the download page?"
+            'upd.latest'       = 'You have the latest version ({0}).'
+            'upd.ahead'        = 'This version ({0}) is newer than the latest release ({1}).'
+            'upd.error'        = "Could not check for updates:`n{0}`n`nOpen the releases page on GitHub?"
             'menu.about'       = 'About fortiNetScope'
             'lbl.language'     = 'Language'
             'lbl.generated'    = 'Data as of {0}'
@@ -139,7 +148,7 @@ $Core = {
             'tab.find'         = 'FIND_NETWORK'
             'map.hint'         = 'Green free, orange partly used, red full. Expand a block to go down to /16 and /24.'
             'map.select'       = 'Select a block'
-            'map.inBlock'      = 'Networks in this block'
+            'map.inBlock'      = 'Networks that occupy this block'
             'map.freeBlocks'   = 'Free blocks (aggregated, max 500)'
             'map.free'         = 'free'
             'map.full'         = 'full'
@@ -229,6 +238,13 @@ $Core = {
             'menu.exit'        = 'Esci'
             'menu.help'        = '_Aiuto'
             'menu.docs'        = 'Documentazione'
+            'menu.updates'     = 'Cerca aggiornamenti'
+            'title.updates'    = 'Aggiornamenti'
+            'upd.checking'     = 'Ricerca aggiornamenti...'
+            'upd.new'          = "È disponibile fortiNetScope {0} (tu hai la {1}).`n`nAprire la pagina di download?"
+            'upd.latest'       = 'Hai già la versione più recente ({0}).'
+            'upd.ahead'        = "Questa versione ({0}) è più recente dell'ultima release ({1})."
+            'upd.error'        = "Impossibile cercare aggiornamenti:`n{0}`n`nAprire la pagina delle release su GitHub?"
             'menu.about'       = 'Informazioni su fortiNetScope'
             'lbl.language'     = 'Lingua'
             'lbl.generated'    = 'Dati del {0}'
@@ -301,7 +317,7 @@ $Core = {
             'tab.find'         = 'TROVA_RETE'
             'map.hint'         = 'Verde libera, arancio in parte usata, rosso piena. Espandi un blocco per scendere a /16 e /24.'
             'map.select'       = 'Seleziona un blocco'
-            'map.inBlock'      = 'Reti in questo blocco'
+            'map.inBlock'      = 'Reti che occupano questo blocco'
             'map.freeBlocks'   = 'Blocchi liberi (aggregati, max 500)'
             'map.free'         = 'libera'
             'map.full'         = 'piena'
@@ -437,6 +453,28 @@ $Core = {
         "$($Err.Exception.GetType().FullName): $($Err.Exception.Message)`r`n$pos`r`n$($Err.ScriptStackTrace)"
     }
 
+    # --------------------------------------------------------------------------- updates
+    function Get-FNSLatestRelease {
+        <#
+        .SYNOPSIS
+            Latest fortiNetScope release on GitHub (public API, no sign-in). Used by Help > Check for updates.
+        #>
+        param([string]$Repo)
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        # corporate proxies that need the Windows sign-in
+        try { [System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials } catch { }
+        $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = 'fortiNetScope'; Accept = 'application/vnd.github+json' } -TimeoutSec 15 -UseBasicParsing
+        [pscustomobject]@{ Version = ("$($release.tag_name)" -replace '^[vV]', ''); Url = "$($release.html_url)" }
+    }
+
+    function Compare-FNSVersion {
+        # -1 / 0 / 1 like [version].CompareTo; string comparison for odd tags
+        param([string]$Left, [string]$Right)
+        $l = $null; $r = $null
+        if ([version]::TryParse($Left, [ref]$l) -and [version]::TryParse($Right, [ref]$r)) { return $l.CompareTo($r) }
+        [string]::Compare($Left, $Right, [StringComparison]::OrdinalIgnoreCase)
+    }
+
     # --------------------------------------------------------------------------- configuration
     function Get-FNSDefaultConfig {
         [ordered]@{
@@ -459,6 +497,7 @@ $Core = {
             OutputFolder  = ''
             ReservedFile  = 'reserved.json'
             RetentionDays = 90
+            CheckUpdatesAtStartup = $true
         }
     }
 
@@ -1136,18 +1175,25 @@ public static class FnsCertPolicy {
                     foreach ($zi in $z.interface) { if ($zi -and $zi.'interface-name') { $members.Add("$($zi.'interface-name')") } }
                     $zones["$($z.name)"] = $members
                 }
+                # scope of each tunnel for policies through a zone: its routes, or its selectors when it has no routes
+                $scopeList = New-Object System.Collections.Generic.List[object]
+                foreach ($pn in $p1Names) {
+                    $src = if ($vpnRt[$pn].Count -gt 0) { $vpnRt[$pn] } else { $vpnSel[$pn] }
+                    foreach ($iv in (Merge-Intervals $src)) { $scopeList.Add([pscustomobject]@{ Start = $iv.Start; End = $iv.End; Tunnel = $pn }) }
+                }
+                $scope = @($scopeList | Sort-Object Start)
                 foreach ($pol in $d['policy']) {
                     if ("$($pol.status)" -eq 'disable' -or "$($pol.action)" -ne 'accept') { continue }
-                    $dsts = New-Object 'System.Collections.Generic.HashSet[string]'
+                    $direct = New-Object 'System.Collections.Generic.HashSet[string]'
+                    $viaZone = New-Object 'System.Collections.Generic.HashSet[string]'
                     foreach ($di in $pol.dstintf) {
                         if (-not $di) { continue }
                         $nm = "$($di.name)"
-                        [void]$dsts.Add($nm)
-                        if ($zones.ContainsKey($nm)) { foreach ($zm in $zones[$nm]) { [void]$dsts.Add($zm) } }
+                        if ($p1Names.Contains($nm)) { [void]$direct.Add($nm) }
+                        if ($zones.ContainsKey($nm)) { foreach ($zm in $zones[$nm]) { if ($p1Names.Contains($zm)) { [void]$viaZone.Add($zm) } } }
                     }
-                    $tunnels = New-Object System.Collections.Generic.List[string]
-                    foreach ($dn in $dsts) { if ($p1Names.Contains($dn)) { $tunnels.Add($dn) } }
-                    if ($tunnels.Count -eq 0) { continue }
+                    foreach ($dn in $direct) { [void]$viaZone.Remove($dn) }
+                    if ($direct.Count -eq 0 -and $viaZone.Count -eq 0) { continue }
                     # open destination: all, negate, internet-service, objects that are not networks (fqdn...)
                     $open = ("$($pol.'dstaddr-negate')" -eq 'enable') -or ("$($pol.'internet-service')" -eq 'enable')
                     $pnets = New-Object System.Collections.Generic.List[object]
@@ -1159,12 +1205,29 @@ public static class FnsCertPolicy {
                     }
                     $polId = "#$($pol.policyid)"
                     $polText = Join-FNSDetail @("policy $polId", "$($pol.name)", $(if ($open) { T 'det.openDst' }))
-                    foreach ($t in $tunnels) {
+                    # dstintf = the tunnel itself: every destination counts
+                    foreach ($t in $direct) {
                         $vpnPolIds[$t].Add($polId)
                         if ($open) { $vpnPolOpen[$t] = $true }
                         foreach ($n in $pnets) {
                             $vpnPol[$t].Add($n)
                             Add-FNSEntry $entries $fw $vd 'VPN-Policy' 'Declared' $n $t $polText 'policy'
+                        }
+                    }
+                    # dstintf = a zone: a destination counts only for the tunnels whose scope it overlaps
+                    if ($viaZone.Count -gt 0) {
+                        if ($open) { foreach ($t in $viaZone) { $vpnPolIds[$t].Add($polId); $vpnPolOpen[$t] = $true } }
+                        $matched = New-Object 'System.Collections.Generic.HashSet[string]'
+                        foreach ($n in $pnets) {
+                            foreach ($sc in $scope) {
+                                if ($sc.Start -gt $n.End) { break }
+                                if ($sc.End -lt $n.Start -or -not $viaZone.Contains($sc.Tunnel)) { continue }
+                                $key = "$($sc.Tunnel)|$($n.Cidr)"
+                                if (-not $matched.Add($key)) { continue }
+                                $vpnPol[$sc.Tunnel].Add($n)
+                                Add-FNSEntry $entries $fw $vd 'VPN-Policy' 'Declared' $n $sc.Tunnel (Join-FNSDetail @($polText, "zone")) 'policy'
+                                if (-not $open -and -not $vpnPolIds[$sc.Tunnel].Contains($polId)) { $vpnPolIds[$sc.Tunnel].Add($polId) }
+                            }
                         }
                     }
                 }
@@ -1689,6 +1752,7 @@ $xamlText = @'
         </MenuItem>
         <MenuItem Header="{{menu.help}}">
           <MenuItem x:Name="miDocs" Header="{{menu.docs}}" InputGestureText="F1"/>
+          <MenuItem x:Name="miUpdates" Header="{{menu.updates}}"/>
           <Separator/>
           <MenuItem x:Name="miAbout" Header="{{menu.about}}"/>
         </MenuItem>
@@ -1957,7 +2021,7 @@ $script:Job = $null
 $script:HasData = $false
 
 function Set-Busy([bool]$Busy, [string]$Text) {
-    foreach ($control in 'btnLoad', 'btnSettings', 'miSettings', 'btnFind', 'btnReserve', 'btnResDelete', 'cmbLang') { $ui[$control].IsEnabled = -not $Busy }
+    foreach ($control in 'btnLoad', 'btnSettings', 'miSettings', 'miUpdates', 'btnFind', 'btnReserve', 'btnResDelete', 'cmbLang') { $ui[$control].IsEnabled = -not $Busy }
     foreach ($box in $script:FwUi.Values) { $box.Button.IsEnabled = -not $Busy }
     $ui.btnStop.IsEnabled = $Busy
     foreach ($control in 'btnXlsx', 'btnCsvAll', 'btnTab', 'miExportXlsx', 'miExportCsv', 'miExportTab') { $ui[$control].IsEnabled = (-not $Busy) -and $script:HasData }
@@ -2008,7 +2072,10 @@ $timer.Add_Tick({
 $timer.Start()
 
 # first job: load the engine into the runspace
-Start-FNSJob -Title (T 'job.init') -Script ($CoreText + "`nWrite-FNSLog (T 'log.ready' '$FNS_Version')")
+Start-FNSJob -Title (T 'job.init') -Script ($CoreText + "`nWrite-FNSLog (T 'log.ready' '$FNS_Version')") -OnDone {
+    param($out, $err)
+    Start-FNSStartupUpdateCheck
+}
 
 # ---------------------------------------------------------------- grids and data tabs
 function New-FNSGrid {
@@ -2331,7 +2398,7 @@ $ui.tvSpace.Add_SelectedItemChanged({
             $ui.txtNode.Text = $text
             $rows = New-Object System.Collections.Generic.List[object]
             foreach ($e in $script:FNS_Inv.Entries) {
-                if ($e.Start -le $t.End -and $t.Start -le $e.End) {
+                if ($e.Role -in $script:FNS_UsedRoles -and $e.Start -le $t.End -and $t.Start -le $e.End) {
                     $rows.Add([pscustomobject]@{ Network = $e.Network; Firewall = $e.Firewall; Category = $e.Category; Role = $e.Role; Object = $e.Object; Detail = $e.Detail; _Start = [double]$e.Start; _End = [double]$e.End })
                 }
             }
@@ -2562,6 +2629,65 @@ function Show-Settings {
     }
 }
 
+# ---------------------------------------------------------------- updates
+function Open-FNSLink([string]$Url) { try { Start-Process $Url } catch { Show-Msg $_.Exception.Message (T 'title.error') 'OK' 'Error' | Out-Null } }
+
+function Start-FNSUpdateCheck {
+    # Help > Check for updates: always answers (new / latest / error)
+    if ($script:Job) { return }
+    Start-FNSJob -Title (T 'upd.checking') -Vars @{ FNSRepo = $FNS_Repo } -Script 'Get-FNSLatestRelease -Repo $FNSRepo' -OnDone {
+        param($out, $err)
+        if ($err) {
+            if ((Show-Msg (T 'upd.error' $err.Message) (T 'title.updates') 'YesNo' 'Warning') -eq 'Yes') { Open-FNSLink $FNS_Links.Releases }
+            return
+        }
+        $latest = @($out)[-1]
+        $cmp = Compare-FNSVersion $latest.Version $FNS_Version
+        if ($cmp -gt 0) {
+            if ((Show-Msg (T 'upd.new' @($latest.Version, $FNS_Version)) (T 'title.updates') 'YesNo' 'Information') -eq 'Yes') { Open-FNSLink $(if ($latest.Url) { $latest.Url } else { $FNS_Links.Releases }) }
+        }
+        elseif ($cmp -lt 0) { Show-Msg (T 'upd.ahead' @($FNS_Version, $latest.Version)) (T 'title.updates') | Out-Null }
+        else { Show-Msg (T 'upd.latest' $FNS_Version) (T 'title.updates') | Out-Null }
+        $ui.lblStatus.Text = T 'st.ready'
+    }
+}
+
+function Start-FNSStartupUpdateCheck {
+    <#
+        At startup (CheckUpdatesAtStartup, default true): asks GitHub for the latest release in a separate
+        runspace, without blocking the window. Says something only when a newer version exists.
+    #>
+    if (-not $cfg.CheckUpdatesAtStartup) { return }
+    try {
+        $ps = [powershell]::Create()
+        [void]$ps.AddScript({
+                param($Repo)
+                [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+                try { [System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials } catch { }
+                $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = 'fortiNetScope'; Accept = 'application/vnd.github+json' } -TimeoutSec 10 -UseBasicParsing
+                [pscustomobject]@{ Version = ("$($release.tag_name)" -replace '^[vV]', ''); Url = "$($release.html_url)" }
+            }).AddArgument($FNS_Repo)
+        $script:UpdCheck = @{ PS = $ps; Handle = $ps.BeginInvoke() }
+    }
+    catch { return }
+    $updTimer = New-Object System.Windows.Threading.DispatcherTimer
+    $updTimer.Interval = [TimeSpan]::FromMilliseconds(500)
+    $updTimer.Add_Tick({
+            param($source, $evtArgs)
+            $check = $script:UpdCheck
+            if (-not $check -or -not $check.Handle.IsCompleted) { return }
+            $source.Stop(); $script:UpdCheck = $null
+            $latest = $null
+            try { $latest = @($check.PS.EndInvoke($check.Handle))[-1] } catch { }   # offline, proxy, GitHub limits: silent
+            try { $check.PS.Dispose() } catch { }
+            if (-not $latest -or -not $latest.Version) { return }
+            if ((Compare-FNSVersion $latest.Version $FNS_Version) -gt 0) {
+                if ((Show-Msg (T 'upd.new' @($latest.Version, $FNS_Version)) (T 'title.updates') 'YesNo' 'Information') -eq 'Yes') { Open-FNSLink $(if ($latest.Url) { $latest.Url } else { $FNS_Links.Releases }) }
+            }
+        })
+    $updTimer.Start()
+}
+
 # ---------------------------------------------------------------- events
 $ui.runVersion.Text = "fortiNetScope $FNS_Version"
 $ui.lnkAuthor.Add_Click({ try { Start-Process $FNS_Links.Author } catch { } })
@@ -2589,7 +2715,8 @@ $ui.miExportTab.Add_Click({ Export-FNSCurrentTab })
 $ui.btnFolder.Add_Click({ try { Start-Process (Get-FNSOutputFolder $cfg) } catch { } })
 $ui.miFolder.Add_Click({ try { Start-Process (Get-FNSOutputFolder $cfg) } catch { } })
 $ui.miExit.Add_Click({ $Window.Close() })
-$ui.miDocs.Add_Click({ try { Start-Process $FNS_Links.Repo } catch { } })
+$ui.miDocs.Add_Click({ Open-FNSLink $FNS_Links.Repo })
+$ui.miUpdates.Add_Click({ Start-FNSUpdateCheck })
 $ui.miAbout.Add_Click({ Show-Msg (T 'about.text' @($FNS_Version, $FNS_Links.Repo)) (T 'title.about') | Out-Null })
 $ui.txtFilter.Add_TextChanged({ Set-FNSFilter })
 $ui.tabs.Add_SelectionChanged({

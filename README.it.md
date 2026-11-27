@@ -23,7 +23,7 @@ Sola lettura: invia solo richieste `GET` alla REST API di FortiOS con un token r
 | CONFLITTI | Sovrapposizioni tra firewall diversi, con la destinazione di ciascun lato |
 | SPAZIO_LIBERO | Blocchi liberi di ogni pool, aggregati |
 | RISERVATE | Reti riservate |
-| MAPPA_INDIRIZZI | Albero 10/8, 172.16/12, 192.168/16 → /16 → /24, colorato libero / in parte usato / pieno |
+| MAPPA_INDIRIZZI | Albero 10/8, 172.16/12, 192.168/16 → /16 → /24, colorato libero / in parte usato / pieno; per un blocco, le reti che lo occupano e i blocchi liberi |
 | TROVA_RETE | Prime subnet libere della dimensione richiesta, dentro un pool o un CIDR, evitando i range dei router domestici; pulsante *Riserva* |
 
 La casella di ricerca filtra il tab corrente. Scrivendo un IP o un CIDR (es. `10.20.5.7`) mostra le righe la cui rete lo contiene; nel tab VPN mostra le VPN che lo raggiungono. Doppio clic su una riga per vederne tutti i campi.
@@ -32,7 +32,9 @@ La casella di ricerca filtra il tab corrente. Scrivendo un IP o un CIDR (es. `10
 
 Molte VPN dichiarano selector larghi (es. `10.0.0.0/8`) ma instradano nel tunnel solo pochi host. Per ogni phase1:
 
-**effettive = selector phase2 ∩ route sul tunnel (static, BGP, OSPF) ∩ destinazioni delle policy accept verso il tunnel (anche tramite zona)**
+**effettive = selector phase2 ∩ route sul tunnel (static, BGP, OSPF) ∩ destinazioni delle policy accept verso il tunnel**
+
+- una policy con `dstintf` = il tunnel conta con tutte le sue destinazioni; una policy con `dstintf` = una zona conta per un tunnel della zona solo con le destinazioni che si sovrappongono alle route di quel tunnel (o ai suoi selector se non ha route)
 
 - nessuna route sul tunnel → si usano i selector, con una nota
 - solo selector `0.0.0.0/0` → si usano le route
@@ -108,6 +110,7 @@ Creato accanto allo script al primo avvio (`config.sample.json` è un esempio). 
 | `OutputFolder` | `Documenti\fortiNetScope` | Report e log |
 | `ReservedFile` | `reserved.json` | Reti riservate (relativo alla cartella dello script, oppure percorso completo, es. una share) |
 | `RetentionDays` | 90 | `-Auto` cancella report e log più vecchi (0 = conserva) |
+| `CheckUpdatesAtStartup` | `true` | All'avvio la GUI chiede a GitHub l'ultima release in background e avvisa solo se ne esiste una più recente. *Aiuto > Cerca aggiornamenti* risponde sempre. Non usato da `-Auto` |
 
 ## Endpoint API (solo GET)
 

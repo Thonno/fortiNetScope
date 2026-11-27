@@ -23,7 +23,7 @@ Read-only: it only sends `GET` requests to the FortiOS REST API with a read-only
 | CONFLICTS | Overlaps between different firewalls, with the destination of each side |
 | FREE_SPACE | Free blocks of each pool, aggregated |
 | RESERVED | Networks you reserved |
-| ADDRESS_MAP | Tree 10/8, 172.16/12, 192.168/16 → /16 → /24, coloured free / partly used / full |
+| ADDRESS_MAP | Tree 10/8, 172.16/12, 192.168/16 → /16 → /24, coloured free / partly used / full; for a block, the networks that occupy it and its free blocks |
 | FIND_NETWORK | First free subnets of the size you need, inside a pool or a CIDR, avoiding home-router ranges; *Reserve* button |
 
 The search box filters the current tab. Type an IP or a CIDR (e.g. `10.20.5.7`) to see the rows whose network contains it; on the VPN tab it shows the VPNs that reach it. Double-click a row for all its fields.
@@ -32,7 +32,9 @@ The search box filters the current tab. Type an IP or a CIDR (e.g. `10.20.5.7`) 
 
 Many VPNs declare wide selectors (e.g. `10.0.0.0/8`) but route only a few hosts into the tunnel. For each phase1:
 
-**effective = phase2 selectors ∩ routes on the tunnel (static, BGP, OSPF) ∩ destinations of the accept policies towards the tunnel (also through a zone)**
+**effective = phase2 selectors ∩ routes on the tunnel (static, BGP, OSPF) ∩ destinations of the accept policies towards the tunnel**
+
+- a policy whose `dstintf` is the tunnel counts with all its destinations; a policy whose `dstintf` is a zone counts for a tunnel of the zone only with the destinations that overlap that tunnel's routes (or its selectors when it has no routes)
 
 - no route on the tunnel → the selectors are used, with a note
 - only `0.0.0.0/0` selectors → the routes are used
@@ -108,6 +110,7 @@ Created next to the script at the first start (`config.sample.json` is an exampl
 | `OutputFolder` | `Documents\fortiNetScope` | Reports and logs |
 | `ReservedFile` | `reserved.json` | Reserved networks (relative to the script folder, or a full path such as a share) |
 | `RetentionDays` | 90 | `-Auto` deletes older reports and logs (0 = keep) |
+| `CheckUpdatesAtStartup` | `true` | At startup the GUI asks GitHub for the latest release in the background and speaks only if a newer one exists. *Help > Check for updates* always answers. Not used by `-Auto` |
 
 ## API endpoints (GET only)
 
