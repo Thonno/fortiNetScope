@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 - 2026-11-27
+- **Column filters**: every column header has a ▾ that opens an Excel-style filter (search, select all, blanks); a blue ▼ marks the filtered columns; filters add up with the search box (same as HybridScope)
+- **OBJECT_CONFLICTS** tab: same address with different names, groups with the same members, identical VIPs, same address name with a different value on different firewalls / VDOMs; references of each name (policies src/dst, groups, VIP groups, routes, phase2) and a suggestion (keep the one with most references, replace the others)
+- **FIND_NETWORK export**: *Export current tab* on FIND_NETWORK (and *Export* in the planner) writes the plan with notes, the networks found and the reservations (Excel or CSV); *Export XLSX / CSV (all tabs)* also include the plan
+- Subnet planner: **note** per subnet (double-click the cell), plans saved in `plans.json` next to the script and reopened with the same network, *Reserve subnets with a note*; selecting a subnet also copies its note into the *Reserve* box
+- PUBLIC_IP: the gateway is any next hop of static routes, routing table or SD-WAN members (it was only the default route on the interface, so a router reached through other routes was shown as free); addresses in the ARP table are shown as *Seen in ARP*
+- Fixed: on Windows PowerShell 5.1, names and comments with accents or symbols (e.g. →) came out garbled: API responses are now decoded as UTF-8
+- New optional endpoint: `cmdb/system/sdwan`
+
 ## 0.6.0 - 2026-11-27
 - FIND_NETWORK: **Hosts needed** with a growth margin (0 / 25 / 50 / 100%) sets the size of the network (e.g. 50 hosts + 25% -> /25, 126 usable); Enter runs the search. Sizes from /8 to /30
 - **Subnet planner** (like a visual subnet calculator): open a network (typed, found or from *Plan*), *Divide* it in halves and *Join* it back; each subnet shows netmask, usable range, hosts and its state on the firewalls (free green, partly used amber, used red, with the networks that use it; discouraged ranges marked). Selecting a subnet fills the *Reserve* box

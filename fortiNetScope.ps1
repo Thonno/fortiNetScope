@@ -37,7 +37,7 @@ param(
     [string]$ConfigPath
 )
 
-$FNS_Version = '0.6.0'
+$FNS_Version = '0.7.0'
 $FNS_Repo = 'Thonno/fortiNetScope'
 $FNS_Links = @{
     Repo     = "https://github.com/$FNS_Repo"
@@ -94,6 +94,11 @@ $Core = {
             'lbl.search'       = 'Search in tab:'
             'tip.search'       = 'Text, or an IP / CIDR: shows the rows whose network contains it'
             'lbl.rows'         = '{0} / {1} rows'
+            'flt.tip'          = 'Filter this column'
+            'flt.all'          = '(Select all)'
+            'flt.blank'        = '(Blanks)'
+            'flt.clear'        = 'Clear filter'
+            'flt.search'       = 'Search'
             'empty.ready'      = '1. Test the firewalls        2. Load data'
             'exp.log'          = 'Log'
             'st.ready'         = 'Ready'
@@ -150,6 +155,15 @@ $Core = {
             'tab.hosts'        = 'HOSTS'
             'tab.cleanup'      = 'CLEANUP'
             'tab.health'       = 'HEALTH'
+            'tab.objconf'      = 'OBJECT_CONFLICTS'
+            'oc.dupAddr'       = 'Same address, different names'
+            'oc.dupGrp'        = 'Same group members, different names'
+            'oc.dupVip'        = 'Same VIP, different names'
+            'oc.sameName'      = 'Same name, different value'
+            'oc.keep'          = 'Keep (most references)'
+            'oc.replace'       = 'Replace with {0} in the references, then delete'
+            'oc.align'         = 'Align the definition on every firewall'
+            'ov.objconf'       = 'Duplicate / conflicting objects (rows)'
             'vpn.up'           = 'up'
             'vpn.down'         = 'down'
             'vpn.partial'      = 'partially up'
@@ -190,6 +204,7 @@ $Core = {
             'pub.vip'          = 'VIP'
             'pub.ippool'       = 'IP pool'
             'pub.free'         = 'Free'
+            'pub.arp'          = 'Seen in ARP'
             'pub.routed'       = 'routed (not on a WAN)'
             'pub.tooLarge'     = 'larger than /22: not expanded'
             'det.noPolicy'     = 'not used in any policy'
@@ -240,6 +255,17 @@ $Core = {
             'plan.partial'     = 'partly used: {0}'
             'btn.divide'       = 'Divide'
             'btn.join'         = 'Join'
+            'plan.note'        = 'Note (double-click to edit)'
+            'btn.planExport'   = 'Export'
+            'tip.planExport'   = 'Plan, found networks and reservations to Excel (or CSV)'
+            'btn.planReserve'  = 'Reserve subnets with a note'
+            'msg.planReserve'  = "Reserve {0} subnets with their note?{1}"
+            'msg.planOverlap'  = "`n`nAlready used on the firewalls:`n{0}"
+            'msg.planNothing'  = 'No subnet with a note that is not reserved yet.'
+            'msg.nothingToExport' = 'Nothing to export.'
+            'plan.savedInfo'   = 'saved plan of {0}'
+            'sheet.plan'       = 'PLAN'
+            'sheet.found'      = 'FOUND'
             'find.reserveHdr'  = 'Reserve a network (select it above or type it)'
             'tip.resNote'      = 'Note: customer, purpose, ticket'
             'btn.reserve'      = 'Reserve'
@@ -337,6 +363,11 @@ $Core = {
             'lbl.search'       = 'Cerca nel tab:'
             'tip.search'       = 'Testo, oppure un IP / CIDR: mostra le righe la cui rete lo contiene'
             'lbl.rows'         = '{0} / {1} righe'
+            'flt.tip'          = 'Filtra questa colonna'
+            'flt.all'          = '(Seleziona tutto)'
+            'flt.blank'        = '(Vuote)'
+            'flt.clear'        = 'Togli filtro'
+            'flt.search'       = 'Cerca'
             'empty.ready'      = '1. Prova i firewall        2. Carica dati'
             'exp.log'          = 'Log'
             'st.ready'         = 'Pronto'
@@ -393,6 +424,15 @@ $Core = {
             'tab.hosts'        = 'HOST'
             'tab.cleanup'      = 'PULIZIA'
             'tab.health'       = 'STATO'
+            'tab.objconf'      = 'CONFLITTI_OGGETTI'
+            'oc.dupAddr'       = 'Stesso address, nomi diversi'
+            'oc.dupGrp'        = 'Gruppi con gli stessi membri, nomi diversi'
+            'oc.dupVip'        = 'Stesso VIP, nomi diversi'
+            'oc.sameName'      = 'Stesso nome, valore diverso'
+            'oc.keep'          = 'Mantieni (più riferimenti)'
+            'oc.replace'       = 'Sostituisci con {0} nei riferimenti, poi elimina'
+            'oc.align'         = 'Allinea la definizione su tutti i firewall'
+            'ov.objconf'       = 'Oggetti duplicati / in conflitto (righe)'
             'vpn.up'           = 'up'
             'vpn.down'         = 'down'
             'vpn.partial'      = 'parzialmente up'
@@ -433,6 +473,7 @@ $Core = {
             'pub.vip'          = 'VIP'
             'pub.ippool'       = 'IP pool'
             'pub.free'         = 'Libero'
+            'pub.arp'          = 'Visto in ARP'
             'pub.routed'       = 'instradato (non su una WAN)'
             'pub.tooLarge'     = 'più grande di /22: non espansa'
             'det.noPolicy'     = 'non usato in nessuna policy'
@@ -483,6 +524,17 @@ $Core = {
             'plan.partial'     = 'in parte usata: {0}'
             'btn.divide'       = 'Dividi'
             'btn.join'         = 'Unisci'
+            'plan.note'        = 'Nota (doppio clic per scrivere)'
+            'btn.planExport'   = 'Esporta'
+            'tip.planExport'   = 'Piano, reti trovate e riservate in Excel (o CSV)'
+            'btn.planReserve'  = 'Riserva le subnet con nota'
+            'msg.planReserve'  = "Riservare {0} subnet con la loro nota?{1}"
+            'msg.planOverlap'  = "`n`nGià usate sui firewall:`n{0}"
+            'msg.planNothing'  = 'Nessuna subnet con nota ancora da riservare.'
+            'msg.nothingToExport' = 'Niente da esportare.'
+            'plan.savedInfo'   = 'piano salvato il {0}'
+            'sheet.plan'       = 'PIANO'
+            'sheet.found'      = 'TROVATE'
             'find.reserveHdr'  = 'Riserva una rete (selezionala sopra o scrivila)'
             'tip.resNote'      = 'Nota: cliente, scopo, ticket'
             'btn.reserve'      = 'Riserva'
@@ -558,7 +610,8 @@ $Core = {
             Policies = 'Policy'; LocalSelectors = 'SelectorLocali'; Notes = 'Note'; Comment = 'Commento'; Severity = 'Gravità'
             NetworkA = 'ReteA'; TargetA = 'DestinazioneA'; NetworkB = 'ReteB'; TargetB = 'DestinazioneB'; Note = 'Nota'
             FreeNetwork = 'ReteLibera'; Prefix = 'Prefisso'; Addresses = 'Indirizzi'; Created = 'Creata'; By = 'Da'
-            Usage = 'Uso'; Objects = 'Oggetti'
+            Issue = 'Problema'; References = 'Riferimenti'; RefCount = 'NumRiferimenti'; Suggestion = 'Suggerimento'
+            Usage = 'Uso'; Objects = 'Oggetti'; UsableRange = 'RangeUtilizzabile'; Hosts = 'Host'
             Status = 'Stato'; TrafficMB = 'TrafficoMB_in_out'; Phase2Params = 'ParametriPhase2'; Usable = 'Utilizzabili'; Seen = 'Visti'; UsedPct = 'Uso%'
             DhcpRange = 'RangeDHCP'; DhcpSize = 'DimensioneDHCP'; Leases = 'LeaseAttivi'; ReservedIPs = 'Riservati'; Type = 'Tipo'; Item = 'Voce'
             Value = 'Valore'; Expires = 'Scadenza'; DaysLeft = 'GiorniRimasti'; Change = 'Modifica'; Before = 'Prima'; After = 'Dopo'
@@ -1008,9 +1061,10 @@ $Core = {
         policystats = '/api/v2/monitor/firewall/policy'
         license   = '/api/v2/monitor/license/status'
         hapeer    = '/api/v2/monitor/system/ha-peer'
+        sdwan     = '/api/v2/cmdb/system/sdwan'
     }
     # optional endpoints: an error is a warning in the log, not an error of the firewall
-    $script:FNS_Optional = @('dhcpserver', 'dhcpleases', 'arp', 'ipsec', 'policystats', 'license', 'hapeer')
+    $script:FNS_Optional = @('dhcpserver', 'dhcpleases', 'arp', 'ipsec', 'policystats', 'license', 'hapeer', 'sdwan')
 
     function Initialize-FNSTls {
         param($Cfg)
@@ -1065,9 +1119,16 @@ public static class FnsCertPolicy {
             TimeoutSec  = 60
             ErrorAction = 'Stop'
         }
-        if ($PSVersionTable.PSVersion.Major -ge 6) { if ($Fw.SkipCertCheck) { $params.SkipCertificateCheck = $true } }
-        else { $params.UseBasicParsing = $true }
-        Invoke-RestMethod @params
+        if ($PSVersionTable.PSVersion.Major -ge 6) {
+            if ($Fw.SkipCertCheck) { $params.SkipCertificateCheck = $true }
+            return Invoke-RestMethod @params
+        }
+        # PowerShell 5.1: Invoke-RestMethod decodes a response without charset as ISO-8859-1 (names / comments with
+        # accents or symbols such as -> came out garbled): read the bytes and decode them as UTF-8
+        $params.UseBasicParsing = $true
+        $resp = Invoke-WebRequest @params
+        $text = [System.Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray())
+        $text | ConvertFrom-Json
     }
 
     function Get-FNSResults {
@@ -1240,6 +1301,8 @@ public static class FnsCertPolicy {
         $intfNets = New-Object System.Collections.Generic.List[object]    # interface networks (Public = WAN with a public IP)
         $publicUse = New-Object System.Collections.Generic.List[object]   # VIP extip / IP pool ranges, for PUBLIC_IP
         $vipNoPolicy = @{}
+        $fwGw = @{}     # firewall -> gateway IPs (static routes, routing table, SD-WAN members)
+        $fwArp = @{}    # firewall -> IP -> 'mac interface' (ARP)
 
         foreach ($r in $RawList) {
             $fw = $r.Name
@@ -1251,6 +1314,15 @@ public static class FnsCertPolicy {
                 $grp = @{}; foreach ($g in $d['addrgrp']) { if ($g.name) { $grp["$($g.name)"] = $g } }
                 $p1Names = New-Object 'System.Collections.Generic.HashSet[string]'
                 foreach ($p in $d['phase1']) { if ($p.name) { [void]$p1Names.Add("$($p.name)") } }
+
+                # gateways and ARP of this firewall (used by PUBLIC_IP)
+                if (-not $fwGw.ContainsKey($fw)) { $fwGw[$fw] = New-Object 'System.Collections.Generic.HashSet[long]'; $fwArp[$fw] = @{} }
+                $gwTexts = New-Object System.Collections.Generic.List[string]
+                foreach ($rt in $d['static']) { if ("$($rt.status)" -ne 'disable') { $gwTexts.Add("$($rt.gateway)") } }
+                foreach ($rt in $d['routes']) { $gwTexts.Add("$($rt.gateway)") }
+                foreach ($sd in $d['sdwan']) { foreach ($mb in $sd.members) { if ($mb) { $gwTexts.Add("$($mb.gateway)") } } }
+                foreach ($g in $gwTexts) { if ($g -and $g -ne '0.0.0.0') { try { [void]$fwGw[$fw].Add([long](ConvertTo-IpInt $g)) } catch { } } }
+                foreach ($a in $d['arp']) { try { $fwArp[$fw][[long](ConvertTo-IpInt "$($a.ip)")] = ("$($a.mac) $($a.interface)").Trim() } catch { } }
 
                 # default routes: device -> gateway (a port with a public IP and a default route is a WAN)
                 $defaultGw = @{}
@@ -1627,7 +1699,7 @@ public static class FnsCertPolicy {
             if ($Wan -and $Wan.Prefix -le 30 -and $Addr -eq $Wan.Start) { $kinds.Add((T 'pub.network')) }
             elseif ($Wan -and $Wan.Prefix -le 30 -and $Addr -eq $Wan.End) { $kinds.Add((T 'pub.broadcast')) }
             foreach ($x in $intfNets) { if ($x.Firewall -eq $FwName -and $x.HostIp -eq $Addr) { $kinds.Add((T 'pub.interface')); $objs.Add($x.Interface) } }
-            if ($Wan -and $Wan.Gateway) { try { if ((ConvertTo-IpInt $Wan.Gateway) -eq $Addr) { $kinds.Add((T 'pub.gateway')) } } catch { } }
+            if ($fwGw.ContainsKey($FwName) -and $fwGw[$FwName].Contains([long]$Addr)) { $kinds.Add((T 'pub.gateway')) }
             foreach ($u in $publicUse) {
                 if ($u.Firewall -ne $FwName -or $u.Start -gt $Addr -or $u.End -lt $Addr) { continue }
                 $k = if ($u.Kind -eq 'vip') { T 'pub.vip' } else { T 'pub.ippool' }
@@ -1635,6 +1707,10 @@ public static class FnsCertPolicy {
                 $objs.Add($u.Name)
                 if ($u.Detail) { $dets.Add("$($u.Name): $($u.Detail)") }
                 if ($u.Kind -eq 'vip') { $pols.Add($(if ($u.Policies) { $u.Policies } else { "$($u.Name): $(T 'det.noPolicy')" })) }
+            }
+            if ($fwArp.ContainsKey($FwName) -and $fwArp[$FwName].ContainsKey([long]$Addr)) {
+                if ($kinds.Count -eq 0) { $kinds.Add((T 'pub.arp')) }
+                $dets.Add("ARP $($fwArp[$FwName][[long]$Addr])")
             }
             $free = ($kinds.Count -eq 0)
             if ($free) { $kinds.Add((T 'pub.free')) }
@@ -1740,6 +1816,9 @@ public static class FnsCertPolicy {
         $subnets = New-Object System.Collections.Generic.List[object]
         $cleanup = New-Object System.Collections.Generic.List[object]
         $health = New-Object System.Collections.Generic.List[object]
+        $objConf = New-Object System.Collections.Generic.List[object]
+        $nameVals = @{}   # address name -> firewall -> value (same name, different value)
+        $groupNo = 0
         $unusedDays = [int]$Cfg.UnusedDays; if ($unusedDays -le 0) { $unusedDays = 90 }
         $warnDays = [int]$Cfg.ExpiryWarnDays; if ($warnDays -le 0) { $warnDays = 60 }
         $now = Get-Date
@@ -1883,6 +1962,65 @@ public static class FnsCertPolicy {
                     }
                 }
 
+                # --- OBJECT_CONFLICTS: same value with different names, with the references of each name
+                $refs = @{}
+                $addRef = { param([string]$Name, [string]$Where) if (-not $Name) { return }; if (-not $refs.ContainsKey($Name)) { $refs[$Name] = New-Object System.Collections.Generic.List[string] }; if (-not $refs[$Name].Contains($Where)) { $refs[$Name].Add($Where) } }
+                foreach ($pol in $d['policy']) {
+                    foreach ($o in $pol.srcaddr) { if ($o) { & $addRef "$($o.name)" "policy #$($pol.policyid) src" } }
+                    foreach ($o in $pol.dstaddr) { if ($o) { & $addRef "$($o.name)" "policy #$($pol.policyid) dst" } }
+                }
+                foreach ($g in $d['addrgrp']) { foreach ($m in $g.member) { if ($m) { & $addRef "$($m.name)" "group $($g.name)" } } }
+                foreach ($vg in $d['vipgrp']) { foreach ($m in $vg.member) { if ($m) { & $addRef "$($m.name)" "vipgrp $($vg.name)" } } }
+                foreach ($rt in $d['static']) { if ($rt.dstaddr) { & $addRef "$($rt.dstaddr)" "route seq $($rt.'seq-num')" } }
+                foreach ($p2 in $d['phase2']) { foreach ($fld in 'src-name', 'dst-name') { if ($p2.$fld) { & $addRef "$($p2.$fld)" "phase2 $($p2.name)" } } }
+
+                $clusters = @{}
+                $addCluster = { param([string]$Kind, [string]$Value, [string]$Name) $ck = "$Kind|$Value"; if (-not $clusters.ContainsKey($ck)) { $clusters[$ck] = New-Object System.Collections.Generic.List[string] }; if (-not $clusters[$ck].Contains($Name)) { $clusters[$ck].Add($Name) } }
+                foreach ($a in $d['address']) {
+                    $an = "$($a.name)"
+                    if (-not $an -or $an -in $defaultObjects) { continue }
+                    $value = switch ("$($a.type)") {
+                        'ipmask' { $n = ConvertTo-Net "$($a.subnet)"; if ($n) { $n.Cidr } else { '' } }
+                        'iprange' { "$($a.'start-ip')-$($a.'end-ip')" }
+                        'fqdn' { "fqdn $("$($a.fqdn)".ToLower())" }
+                        'wildcard-fqdn' { "wildcard $("$($a.'wildcard-fqdn')".ToLower())" }
+                        'geography' { "geo $($a.country)" }
+                        default { '' }
+                    }
+                    if (-not $value) { continue }
+                    & $addCluster 'address' $value $an
+                    if (-not $nameVals.ContainsKey($an)) { $nameVals[$an] = @{} }
+                    $nameVals[$an]["$fw|$vd"] = $value
+                }
+                foreach ($g in $d['addrgrp']) {
+                    $members = @($g.member | Where-Object { $_ -and $_.name } | ForEach-Object { "$($_.name)" } | Sort-Object)
+                    if ($members.Count) { & $addCluster 'addrgrp' ($members -join ', ') "$($g.name)" }
+                }
+                foreach ($v in $d['vip']) {
+                    $mapped = @($v.mappedip | Where-Object { $_ } | ForEach-Object { "$($_.range)" }) -join ','
+                    $value = "$($v.extip) $($v.extintf) -> $mapped"
+                    if ("$($v.portforward)" -eq 'enable') { $value += " $($v.protocol) $($v.extport)->$($v.mappedport)" }
+                    & $addCluster 'vip' $value "$($v.name)"
+                }
+                $issues = @{ address = (T 'oc.dupAddr'); addrgrp = (T 'oc.dupGrp'); vip = (T 'oc.dupVip') }
+                foreach ($ck in ($clusters.Keys | Sort-Object)) {
+                    $names = $clusters[$ck]
+                    if ($names.Count -lt 2) { continue }
+                    $kind = $ck.Split('|')[0]; $value = $ck.Substring($kind.Length + 1)
+                    $groupNo++
+                    $keep = $null; $best = -1
+                    foreach ($nm in ($names | Sort-Object)) { $c = if ($refs.ContainsKey($nm)) { $refs[$nm].Count } else { 0 }; if ($c -gt $best) { $best = $c; $keep = $nm } }
+                    foreach ($nm in ($names | Sort-Object)) {
+                        $r = if ($refs.ContainsKey($nm)) { $refs[$nm] } else { New-Object System.Collections.Generic.List[string] }
+                        $objConf.Add([pscustomobject]@{
+                                Firewall = $fw; VDOM = $vd; Issue = $issues[$kind]; Type = $kind; Value = $value; Object = $nm
+                                RefCount = [double]$r.Count; References = ($r -join ', ')
+                                Suggestion = $(if ($nm -eq $keep) { T 'oc.keep' } else { T 'oc.replace' $keep })
+                                _Color = $(if ($nm -eq $keep) { '' } else { 'amber' }); _Group = [double]$groupNo
+                            })
+                    }
+                }
+
                 # --- health (once per firewall)
                 if ($firstVd) {
                     $firstVd = $false
@@ -1936,7 +2074,21 @@ public static class FnsCertPolicy {
                     })
             }
         }
-        foreach ($pair in @(@('Hosts', $hosts.ToArray()), @('Subnets', $subnets.ToArray()), @('Cleanup', $cleanup.ToArray()), @('Health', $health.ToArray()))) {
+        # --- same address name, different value on different firewalls / VDOMs
+        foreach ($an in ($nameVals.Keys | Sort-Object)) {
+            $vals = $nameVals[$an]
+            if ($vals.Count -lt 2 -or @($vals.Values | Sort-Object -Unique).Count -lt 2) { continue }
+            $groupNo++
+            foreach ($where in ($vals.Keys | Sort-Object)) {
+                $parts = $where.Split('|')
+                $objConf.Add([pscustomobject]@{
+                        Firewall = $parts[0]; VDOM = $parts[1]; Issue = (T 'oc.sameName'); Type = 'address'; Value = $vals[$where]; Object = $an
+                        RefCount = $null; References = ''; Suggestion = (T 'oc.align'); _Color = 'red'; _Group = [double]$groupNo
+                    })
+            }
+        }
+
+        foreach ($pair in @(@('Hosts', $hosts.ToArray()), @('Subnets', $subnets.ToArray()), @('Cleanup', $cleanup.ToArray()), @('Health', $health.ToArray()), @('ObjectConflicts', $objConf.ToArray()))) {
             $Inv | Add-Member -NotePropertyName $pair[0] -NotePropertyValue $pair[1] -Force
         }
     }
@@ -2056,6 +2208,7 @@ public static class FnsCertPolicy {
                 @('ov.hosts', { $true }, $Inv.Hosts),
                 @('ov.subnetsFull', { $_.UsedPct -ge 90 }, $Inv.Subnets),
                 @('ov.cleanup', { $true }, $Inv.Cleanup),
+                @('ov.objconf', { $true }, $Inv.ObjectConflicts),
                 @('ov.licWarn', { $_._Color -in @('red', 'amber') }, $Inv.Health))) {
             $res = & $count $def[1] $def[2]
             $rows.Add((New-FNSOverviewRow (T $def[0]) $names $res[0] $res[1]))
@@ -2124,6 +2277,7 @@ public static class FnsCertPolicy {
                 [pscustomobject]@{ Severity = $_.Severity; NetworkA = $_.NetworkA; FirewallA = $_.FirewallA; TargetA = $_.TargetA
                     NetworkB = $_.NetworkB; FirewallB = $_.FirewallB; TargetB = $_.TargetB; Note = $_.Note; _Start = [double]$_.Start; _End = [double]$_.End }
             })
+        $tables[(T 'tab.objconf')] = @($Inv.ObjectConflicts)
         $tables[(T 'tab.cleanup')] = @($Inv.Cleanup)
         $tables[(T 'tab.health')] = @($Inv.Health)
         $free = New-Object System.Collections.Generic.List[object]
@@ -2556,9 +2710,11 @@ $xamlText = @'
                   <TextBox x:Name="txtPlanBase" Width="160" FontFamily="Consolas"/>
                   <Button x:Name="btnPlanLoad" Content="{{btn.planLoad}}"/>
                   <Button x:Name="btnPlanReset" Content="{{btn.planReset}}"/>
+                  <Button x:Name="btnPlanReserve" Content="{{btn.planReserve}}" Margin="16,0,0,0"/>
+                  <Button x:Name="btnPlanExport" Content="{{btn.planExport}}" ToolTip="{{tip.planExport}}"/>
                   <TextBlock x:Name="lblPlanInfo" Margin="14,0,0,0" Foreground="#5B6B80" FontWeight="Normal"/>
                 </WrapPanel>
-                <DataGrid x:Name="dgPlan" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserSortColumns="False"
+                <DataGrid x:Name="dgPlan" AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E6EAF0" BorderBrush="#C9D2DE"
                           SelectionMode="Single" SelectionUnit="FullRow" FontWeight="Normal">
                   <DataGrid.RowStyle>
@@ -2571,11 +2727,11 @@ $xamlText = @'
                     </Style>
                   </DataGrid.RowStyle>
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="{{plan.subnet}}" Binding="{Binding Subnet}" FontFamily="Consolas" FontWeight="SemiBold"/>
-                    <DataGridTextColumn Header="{{plan.netmask}}" Binding="{Binding Netmask}" FontFamily="Consolas"/>
-                    <DataGridTextColumn Header="{{plan.range}}" Binding="{Binding Range}" FontFamily="Consolas"/>
-                    <DataGridTextColumn Header="{{plan.usable}}" Binding="{Binding Usable}"/>
-                    <DataGridTemplateColumn Header="">
+                    <DataGridTextColumn Header="{{plan.subnet}}" Binding="{Binding Subnet}" FontFamily="Consolas" FontWeight="SemiBold" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="{{plan.netmask}}" Binding="{Binding Netmask}" FontFamily="Consolas" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="{{plan.range}}" Binding="{Binding Range}" FontFamily="Consolas" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="{{plan.usable}}" Binding="{Binding Usable}" IsReadOnly="True"/>
+                    <DataGridTemplateColumn Header="" IsReadOnly="True">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                           <StackPanel Orientation="Horizontal">
@@ -2585,7 +2741,8 @@ $xamlText = @'
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{{plan.status}}" Binding="{Binding Status}" Width="*"/>
+                    <DataGridTextColumn Header="{{plan.note}}" Binding="{Binding Note, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="160"/>
+                    <DataGridTextColumn Header="{{plan.status}}" Binding="{Binding Status}" Width="1.3*" IsReadOnly="True"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </DockPanel>
@@ -2800,6 +2957,8 @@ function New-FNSGrid {
             $name = $evtArgs.PropertyName
             if ($name.StartsWith('_')) { $evtArgs.Cancel = $true; return }
             $evtArgs.Column.Header = $name
+            $colFilters = $source.ItemsSource.Table.ExtendedProperties['fnsColFilter']
+            $evtArgs.Column.HeaderTemplate = Get-FNSHeaderTemplate -Active:($colFilters -and $colFilters.ContainsKey($name))
             $tbl = $source.ItemsSource.Table
             if ($tbl.Columns.Contains('_Start') -and $name -in @((Get-FNSHeader 'Network'), (Get-FNSHeader 'NetworkA'), (Get-FNSHeader 'FreeNetwork'), 'IP')) {
                 $evtArgs.Column.SortMemberPath = '_Start'
@@ -2809,6 +2968,24 @@ function New-FNSGrid {
                 $alignStyle = New-Object System.Windows.Style ([System.Windows.Controls.TextBlock])
                 $alignStyle.Setters.Add((New-Object System.Windows.Setter ([System.Windows.Controls.TextBlock]::TextAlignmentProperty), ([System.Windows.TextAlignment]::Right)))
                 $evtArgs.Column.ElementStyle = $alignStyle
+            }
+        })
+    # click on the ▾: no sort (the header sorts on mouse up), the filter opens on mouse up
+    $grid.Add_PreviewMouseLeftButtonDown({
+            param($source, $evtArgs)
+            $glyph = $evtArgs.OriginalSource
+            if ($glyph -is [System.Windows.Controls.TextBlock] -and "$($glyph.Tag)" -eq 'fnsflt') { $evtArgs.Handled = $true }
+        })
+    $grid.Add_PreviewMouseLeftButtonUp({
+            param($source, $evtArgs)
+            $glyph = $evtArgs.OriginalSource
+            if ($glyph -is [System.Windows.Controls.TextBlock] -and "$($glyph.Tag)" -eq 'fnsflt') {
+                $evtArgs.Handled = $true
+                $header = $glyph
+                while ($header -and -not ($header -is [System.Windows.Controls.Primitives.DataGridColumnHeader])) { $header = [System.Windows.Media.VisualTreeHelper]::GetParent($header) }
+                if ($header -and $header.Column) {
+                    try { Show-FNSColumnFilter $source $header.Column $glyph } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null }
+                }
             }
         })
     if ($Overview) {
@@ -2889,31 +3066,183 @@ function Show-FNSRowDetail($RowView) {
     [void]$d.Window.ShowDialog()
 }
 
+function Get-FNSTextFilterExpr([System.Data.DataTable]$Table, [string]$Text) {
+    # search box: an IP / CIDR filters by range (_Start/_End, or the VPNs that reach it); any other text = LIKE on every column
+    if (-not $Text) { return '' }
+    $q = ConvertTo-Net $Text
+    if ($q -and $Table.Columns.Contains('_Start')) { return "[_Start] <= $($q.End) AND [_End] >= $($q.Start)" }
+    if ($q -and $Table.Columns.Contains('_Key') -and $script:FNS_Inv) {
+        $keys = New-Object 'System.Collections.Generic.HashSet[string]'
+        foreach ($e in $script:FNS_Inv.Entries) {
+            if ($e.Category -like 'VPN-*' -and $e.Start -le $q.End -and $q.Start -le $e.End) { [void]$keys.Add(("{0}|{1}|{2}" -f $e.Firewall, $e.Vdom, $e.Object).Replace("'", "''")) }
+        }
+        if ($keys.Count) { return "[_Key] IN ('" + (($keys | ForEach-Object { $_ }) -join "','") + "')" }
+        return "[_Key] = '-'"
+    }
+    $pattern = $Text.Replace("'", "''")
+    $pattern = [regex]::Replace($pattern, '[\[\]\*%]', [System.Text.RegularExpressions.MatchEvaluator] { param($match) "[$($match.Value)]" })
+    $parts = foreach ($column in $Table.Columns) {
+        if ($column.ColumnName.StartsWith('_')) { continue }
+        "CONVERT([$($column.ColumnName.Replace(']','\]'))], 'System.String') LIKE '%$pattern%'"
+    }
+    ($parts -join ' OR ')
+}
+
+function Get-FNSColFilterExpr([System.Data.DataTable]$Table, [string]$Skip) {
+    # column filters (header ▾) of a table as DataView expressions, except the column Skip
+    $filters = $Table.ExtendedProperties['fnsColFilter']
+    if (-not $filters) { return @() }
+    @(foreach ($colName in @($filters.Keys)) { if ($colName -ne $Skip -and $Table.Columns.Contains($colName)) { "($($filters[$colName].Expr))" } })
+}
+
 function Set-FNSRowFilter([System.Data.DataTable]$Table, [string]$Text) {
+    # DataView filter: search box AND column filters
     $dv = $Table.DefaultView
     $Text = "$Text".Trim()
-    $filter = ''
-    if ($Text) {
-        $q = ConvertTo-Net $Text
-        if ($q -and $Table.Columns.Contains('_Start')) {
-            $filter = "[_Start] <= $($q.End) AND [_End] >= $($q.Start)"
-        } elseif ($q -and $Table.Columns.Contains('_Key') -and $script:FNS_Inv) {
-            $keys = New-Object 'System.Collections.Generic.HashSet[string]'
-            foreach ($e in $script:FNS_Inv.Entries) {
-                if ($e.Category -like 'VPN-*' -and $e.Start -le $q.End -and $q.Start -le $e.End) { [void]$keys.Add(("{0}|{1}|{2}" -f $e.Firewall, $e.Vdom, $e.Object).Replace("'", "''")) }
-            }
-            $filter = if ($keys.Count) { "[_Key] IN ('" + (($keys | ForEach-Object { $_ }) -join "','") + "')" } else { "[_Key] = '-'" }
-        } else {
-            $pattern = $Text.Replace("'", "''")
-            $pattern = [regex]::Replace($pattern, '[\[\]\*%]', [System.Text.RegularExpressions.MatchEvaluator] { param($match) "[$($match.Value)]" })
-            $parts = foreach ($column in $Table.Columns) {
-                if ($column.ColumnName.StartsWith('_')) { continue }
-                "CONVERT([$($column.ColumnName.Replace(']','\]'))], 'System.String') LIKE '%$pattern%'"
-            }
-            $filter = ($parts -join ' OR ')
-        }
+    $Table.ExtendedProperties['fnsText'] = $Text
+    $all = New-Object System.Collections.Generic.List[string]
+    $textExpr = Get-FNSTextFilterExpr $Table $Text
+    if ($textExpr) { $all.Add("($textExpr)") }
+    foreach ($e in (Get-FNSColFilterExpr $Table '')) { $all.Add($e) }
+    try { $dv.RowFilter = ($all.ToArray() -join ' AND ') } catch { try { $dv.RowFilter = '' } catch { } }
+}
+
+function Get-FNSHeaderTemplate([switch]$Active) {
+    # column header: name + ▾ that opens the column filter (blue ▼ when the filter is on)
+    $key = if ($Active) { 'On' } else { 'Off' }
+    if (-not $script:FNS_HeaderTemplates) { $script:FNS_HeaderTemplates = @{} }
+    if (-not $script:FNS_HeaderTemplates[$key]) {
+        $glyph = if ($Active) { 'Text="&#x25BC;" Foreground="#1A73E8" FontWeight="Bold"' } else { 'Text="&#x25BE;" Foreground="#8A97A8"' }
+        $tip = [System.Security.SecurityElement]::Escape((T 'flt.tip'))
+        $script:FNS_HeaderTemplates[$key] = [System.Windows.Markup.XamlReader]::Parse(@"
+<DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><DockPanel><TextBlock Tag="fnsflt" $glyph DockPanel.Dock="Right" Margin="6,0,0,0" Padding="2,0" Cursor="Hand" Background="Transparent" ToolTip="$tip"/><TextBlock Text="{Binding}"/></DockPanel></DataTemplate>
+"@)
     }
-    try { $dv.RowFilter = $filter } catch { try { $dv.RowFilter = '' } catch { } }
+    $script:FNS_HeaderTemplates[$key]
+}
+
+function Show-FNSColumnFilter($Grid, $Column, $Anchor) {
+    <#
+        Excel-like filter of one column (as in HybridScope): the values of the rows that pass the other filters, with checkboxes.
+        Saved in the DataTable (ExtendedProperties fnsColFilter) and applied by Set-FNSRowFilter.
+    #>
+    $dt = $Grid.ItemsSource.Table
+    $colName = "$($Column.Header)"
+    if (-not $dt -or -not $dt.Columns.Contains($colName)) { return }
+    $dc = $dt.Columns[$colName]
+    $filters = $dt.ExtendedProperties['fnsColFilter']
+    if (-not $filters) { $filters = @{}; $dt.ExtendedProperties['fnsColFilter'] = $filters }
+    $current = $filters[$colName]
+    $isNum = $dc.DataType -eq [double]
+    $inv = [System.Globalization.CultureInfo]::InvariantCulture
+
+    # values of the rows visible with the other filters (and the search box)
+    $view = New-Object System.Data.DataView $dt
+    $others = New-Object System.Collections.Generic.List[string]
+    $textExpr = Get-FNSTextFilterExpr $dt "$($dt.ExtendedProperties['fnsText'])"
+    if ($textExpr) { $others.Add("($textExpr)") }
+    foreach ($e in (Get-FNSColFilterExpr $dt $colName)) { $others.Add($e) }
+    try { $view.RowFilter = ($others.ToArray() -join ' AND ') } catch { }
+    $values = @{}
+    foreach ($drv in $view) {
+        $value = $drv.Row[$dc]
+        if ($value -is [DBNull] -or "$value" -eq '') { $k = ''; $sortKey = $null }
+        elseif ($isNum) { $k = ([double]$value).ToString('R', $inv); $sortKey = [double]$value }
+        else { $k = "$value"; $sortKey = "$value" }
+        if (-not $values.ContainsKey($k)) { $values[$k] = [pscustomobject]@{ Key = $k; Sort = $sortKey; Label = $(if ($k -eq '') { T 'flt.blank' } elseif ($isNum) { ([double]$value).ToString('#,##0.##') } else { $k }) } }
+    }
+    $items = @($values.Values | Where-Object { $_.Key -ne '' } | Sort-Object Sort) + @($values.Values | Where-Object { $_.Key -eq '' })
+
+    $xaml = @"
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Background="White" BorderBrush="#B8C2D0" BorderThickness="1" Padding="8" Width="300">
+  <Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.25"/></Border.Effect>
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="$([System.Security.SecurityElement]::Escape($colName))" FontWeight="SemiBold" Margin="0,0,0,6"/>
+    <TextBox Name="txtSearch" DockPanel.Dock="Top" Margin="0,0,0,6" Padding="3,2" ToolTip="$([System.Security.SecurityElement]::Escape((T 'flt.search')))"/>
+    <CheckBox Name="chkAll" DockPanel.Dock="Top" Content="$([System.Security.SecurityElement]::Escape((T 'flt.all')))" Margin="3,0,0,4" FontWeight="SemiBold" IsThreeState="False"/>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Name="btnClear" Content="$([System.Security.SecurityElement]::Escape((T 'flt.clear')))" Padding="10,3" Margin="0,0,6,0" Background="White" BorderBrush="#B8C2D0"/>
+      <Button Name="btnOk" Content="OK" Padding="18,3" Background="#1A4A7A" Foreground="White" BorderBrush="#1A4A7A"/>
+    </StackPanel>
+    <ListBox Name="lstValues" MaxHeight="330" MinHeight="60" BorderBrush="#E0E4EA"/>
+  </DockPanel>
+</Border>
+"@
+    $border = [System.Windows.Markup.XamlReader]::Parse($xaml)
+    $popup = New-Object System.Windows.Controls.Primitives.Popup
+    $popup.Child = $border
+    $popup.PlacementTarget = $Anchor
+    $popup.Placement = 'Bottom'
+    $popup.StaysOpen = $false
+    $popup.AllowsTransparency = $true
+    $state = @{ Popup = $popup; Table = $dt; Column = $Column; ColName = $colName; DataType = $dc.DataType; Boxes = (New-Object System.Collections.Generic.List[object])
+        List = $border.FindName('lstValues'); All = $border.FindName('chkAll'); Search = $border.FindName('txtSearch') }
+    foreach ($item in $items) {
+        $box = New-Object System.Windows.Controls.CheckBox
+        $box.Content = $item.Label; $box.Tag = $item.Key; $box.Margin = '2,1'
+        $box.IsChecked = if ($current) { $current.Chosen.Contains($item.Key) } else { $true }
+        $state.Boxes.Add($box); [void]$state.List.Items.Add($box)
+    }
+    $unchecked = 0; foreach ($box in $state.Boxes) { if (-not $box.IsChecked) { $unchecked++ } }
+    $state.All.IsChecked = ($unchecked -eq 0)
+    $border.Tag = $state
+
+    $state.All.Tag = $state
+    $state.All.Add_Click({
+            param($source, $evtArgs)
+            $st = $source.Tag
+            foreach ($box in $st.Boxes) { if ($box.Visibility -eq 'Visible') { $box.IsChecked = [bool]$source.IsChecked } }
+        })
+    $state.Search.Tag = $state
+    $state.Search.Add_TextChanged({
+            param($source, $evtArgs)
+            $st = $source.Tag; $needle = $source.Text.Trim()
+            foreach ($box in $st.Boxes) { $box.Visibility = if (-not $needle -or "$($box.Content)".IndexOf($needle, [StringComparison]::OrdinalIgnoreCase) -ge 0) { 'Visible' } else { 'Collapsed' } }
+            if ($needle) { foreach ($box in $st.Boxes) { $box.IsChecked = $box.Visibility -eq 'Visible' } }
+            $missing = 0; foreach ($box in $st.Boxes) { if ($box.Visibility -eq 'Visible' -and -not $box.IsChecked) { $missing++ } }
+            $st.All.IsChecked = ($missing -eq 0)
+        })
+    $apply = {
+        param($st, [bool]$Clear)
+        $filters = $st.Table.ExtendedProperties['fnsColFilter']
+        $chosen = New-Object System.Collections.Generic.List[string]
+        foreach ($box in $st.Boxes) { if ($box.Visibility -eq 'Visible' -and $box.IsChecked) { $chosen.Add("$($box.Tag)") } }
+        $everything = -not $Clear -and $chosen.Count -eq $st.Boxes.Count
+        if ($Clear -or $everything) { [void]$filters.Remove($st.ColName) }
+        else {
+            $col = "[$($st.ColName.Replace(']','\]'))]"
+            $keys = New-Object System.Collections.Generic.List[string]
+            foreach ($k in $chosen) { if ($k -ne '') { $keys.Add($k) } }
+            $terms = New-Object System.Collections.Generic.List[string]
+            if ($st.DataType -eq [double]) {
+                if ($keys.Count) { $terms.Add("$col IN ($($keys.ToArray() -join ', '))") }
+                if ($chosen.Contains('')) { $terms.Add("$col IS NULL") }
+            } else {
+                $list = New-Object System.Collections.Generic.List[string]
+                foreach ($k in $keys) { $list.Add("'" + $k.Replace("'", "''") + "'") }
+                if ($chosen.Contains('')) { $list.Add("''") }
+                if ($list.Count) { $terms.Add("ISNULL($col, '') IN ($($list.ToArray() -join ', '))") }
+            }
+            $expr = if ($terms.Count) { $terms.ToArray() -join ' OR ' } else { '1 = 0' }
+            $filters[$st.ColName] = @{ Expr = $expr; Chosen = (New-Object 'System.Collections.Generic.HashSet[string]' (, [string[]]$chosen.ToArray())) }
+        }
+        $st.Column.HeaderTemplate = Get-FNSHeaderTemplate -Active:($filters.ContainsKey($st.ColName))
+        Set-FNSRowFilter $st.Table "$($st.Table.ExtendedProperties['fnsText'])"
+        if ($ui.tabs.SelectedItem -and $ui.tabs.SelectedItem.Tag -eq $st.Table) { Set-FNSFilter }
+        $st.Popup.IsOpen = $false
+    }
+    $state.Apply = $apply
+    $border.FindName('btnOk').Tag = $state
+    $border.FindName('btnClear').Tag = $state
+    $border.FindName('btnOk').Add_Click({ param($source, $evtArgs) & $source.Tag.Apply $source.Tag $false })
+    $border.FindName('btnClear').Add_Click({ param($source, $evtArgs) & $source.Tag.Apply $source.Tag $true })
+    $border.Add_KeyDown({
+            param($source, $evtArgs)
+            if ($evtArgs.Key -eq 'Return') { $evtArgs.Handled = $true; & $source.Tag.Apply $source.Tag $false }
+            elseif ($evtArgs.Key -eq 'Escape') { $evtArgs.Handled = $true; $source.Tag.Popup.IsOpen = $false }
+        })
+    $popup.IsOpen = $true
+    [void]$state.Search.Focus()
 }
 
 function Set-FNSFilter {
@@ -3008,6 +3337,14 @@ function Start-FNSRebuild {
     }
 }
 
+# tables of the last load + the subnet plan shown in FIND_NETWORK
+$script:ExportScript = @'
+$tables = [ordered]@{}
+foreach ($k in $script:FNS_Tables.Keys) { $tables[$k] = $script:FNS_Tables[$k] }
+if ($PlanRows -and @($PlanRows).Count) { $tables[$PlanSheet] = @($PlanRows) }
+Export-FNSExcel -Tables $tables -Path $ExportPath
+'@
+
 function Start-FNSExport([string]$Format) {
     if (-not $script:HasData) { Show-Msg (T 'msg.noData') (T 'title.error') 'OK' 'Warning' | Out-Null; return }
     $folder = Get-FNSOutputFolder $cfg
@@ -3016,7 +3353,7 @@ function Start-FNSExport([string]$Format) {
         $dlg = New-Object Microsoft.Win32.SaveFileDialog
         $dlg.Filter = 'Excel (*.xlsx)|*.xlsx'; $dlg.InitialDirectory = $folder; $dlg.FileName = "fortiNetScope_$stamp.xlsx"
         if (-not $dlg.ShowDialog($Window)) { return }
-        Start-FNSJob -Title (T 'job.export') -Vars @{ ExportPath = $dlg.FileName } -Script 'Export-FNSExcel -Tables $script:FNS_Tables -Path $ExportPath' -OnDone {
+        Start-FNSJob -Title (T 'job.export') -Vars @{ ExportPath = $dlg.FileName; PlanRows = (Get-FNSPlanExportRows); PlanSheet = (T 'sheet.plan') } -Script $script:ExportScript -OnDone {
             param($out, $err)
             if ($err) { return }
             $written = "$($out[0])"
@@ -3025,15 +3362,41 @@ function Start-FNSExport([string]$Format) {
         }
     } else {
         $target = Join-Path $folder "fortiNetScope_$stamp"
-        Start-FNSJob -Title (T 'job.export') -Vars @{ ExportPath = $target } -Script 'Export-FNSCsv -Tables $script:FNS_Tables -Folder $ExportPath' -OnDone {
+        Start-FNSJob -Title (T 'job.export') -Vars @{ ExportPath = $target; PlanRows = (Get-FNSPlanExportRows); PlanSheet = (T 'sheet.plan') } -Script ($script:ExportScript -replace 'Export-FNSExcel -Tables \$tables -Path', 'Export-FNSCsv -Tables $tables -Folder') -OnDone {
             param($out, $err)
             if (-not $err) { try { Start-Process "$($out[0])" } catch { } }
         }
     }
 }
 
+function Export-FNSFindTab {
+    # FIND_NETWORK: subnet plan (with notes), networks found and reservations
+    $tables = [ordered]@{}
+    $planRows = Get-FNSPlanExportRows
+    if ($planRows.Count) { $tables[(T 'sheet.plan')] = $planRows }
+    $found = New-Object System.Collections.Generic.List[object]
+    if ($ui.lbFound.ItemsSource) { foreach ($f in $ui.lbFound.ItemsSource) { $found.Add([pscustomobject]@{ Network = $f.Cidr; Detail = $f.Label }) } }
+    if ($found.Count) { $tables[(T 'sheet.found')] = $found.ToArray() }
+    $res = @(Read-FNSReservations $cfg | ForEach-Object { [pscustomobject]@{ Network = "$($_.Cidr)"; Note = "$($_.Note)"; Created = "$($_.Created)"; By = "$($_.By)" } })
+    if ($res.Count) { $tables[(T 'tab.reserved')] = $res }
+    if ($tables.Count -eq 0) { Show-Msg (T 'msg.nothingToExport') (T 'tab.find') | Out-Null; return }
+    $dlg = New-Object Microsoft.Win32.SaveFileDialog
+    $dlg.Filter = 'Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv'
+    $dlg.InitialDirectory = (Get-FNSOutputFolder $cfg)
+    $base = if ($script:PlanBase) { '_' + ($script:PlanBase.Cidr -replace '[/\.]', '-') } else { '' }
+    $dlg.FileName = ('fortiNetScope_plan{0}_{1:yyyy-MM-dd_HHmm}.xlsx' -f $base, (Get-Date))
+    if (-not $dlg.ShowDialog($Window)) { return }
+    try {
+        if ($dlg.FileName -like '*.csv') { $written = Export-FNSCsv -Tables $tables -Folder ([IO.Path]::ChangeExtension($dlg.FileName, $null).TrimEnd('.')) }
+        else { $written = Export-FNSExcel -Tables $tables -Path $dlg.FileName }
+        if ("$written" -notlike '*.xlsx' -and $dlg.FileName -like '*.xlsx') { Show-Msg (T 'msg.importExcel' $written) 'ImportExcel' 'OK' 'Warning' | Out-Null }
+        try { Start-Process "$written" } catch { }
+    } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null }
+}
+
 function Export-FNSCurrentTab {
     $tab = $ui.tabs.SelectedItem
+    if ($tab -eq $ui.tabFind) { Export-FNSFindTab; return }
     if (-not $tab -or -not ($tab.Tag -is [System.Data.DataTable])) { return }
     $dt = $tab.Tag
     $dlg = New-Object Microsoft.Win32.SaveFileDialog
@@ -3200,13 +3563,61 @@ function Show-FNSPlan {
                 Netmask = (ConvertFrom-IpInt ([int64]4294967295 - ($size - 1)))
                 Range = ('{0} - {1}' -f (ConvertFrom-IpInt $firstIp), (ConvertFrom-IpInt $lastIp))
                 Usable = "$usable"
-                Status = $status; Color = $color
+                Status = $status; Color = $color; Note = "$($leaf.Note)"
                 CanDivide = ($leaf.Prefix -lt 30)
                 CanJoin = ($leaf.Prefix -gt $script:PlanBase.Prefix)
             })
     }
     $ui.dgPlan.ItemsSource = $rows.ToArray()
-    $ui.lblPlanInfo.Text = T 'plan.info' @($script:PlanBase.Cidr, $rows.Count)
+    $info = T 'plan.info' @($script:PlanBase.Cidr, $rows.Count)
+    if ($script:PlanSaved) { $info += '   ' + (T 'plan.savedInfo' $script:PlanSaved) }
+    $ui.lblPlanInfo.Text = $info
+}
+
+# plans are saved in plans.json next to the script (one entry per base network: subnets and notes)
+$script:PlanFile = Join-Path $AppDir 'plans.json'
+$script:PlanSaved = ''
+
+function Read-FNSPlans {
+    $all = @{}
+    if (Test-Path $script:PlanFile) {
+        $obj = Get-Content -Path $script:PlanFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($obj) { foreach ($prop in $obj.PSObject.Properties) { $all[$prop.Name] = $prop.Value } }
+    }
+    $all
+}
+
+function Save-FNSPlan {
+    if (-not $script:PlanBase) { return }
+    $all = Read-FNSPlans
+    $leaves = New-Object System.Collections.Generic.List[object]
+    foreach ($leaf in ($script:PlanLeaves | Sort-Object Start)) {
+        $leaves.Add([pscustomobject]@{ Subnet = ('{0}/{1}' -f (ConvertFrom-IpInt $leaf.Start), $leaf.Prefix); Note = "$($leaf.Note)" })
+    }
+    $script:PlanSaved = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+    $all[$script:PlanBase.Cidr] = [pscustomobject]@{ Updated = $script:PlanSaved; Leaves = $leaves.ToArray() }
+    try { $all | ConvertTo-Json -Depth 6 | Set-Content -Path $script:PlanFile -Encoding UTF8 }
+    catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null }
+}
+
+function Remove-FNSPlan {
+    if (-not $script:PlanBase -or -not (Test-Path $script:PlanFile)) { return }
+    $all = Read-FNSPlans
+    if ($all.ContainsKey($script:PlanBase.Cidr)) {
+        $all.Remove($script:PlanBase.Cidr)
+        $all | ConvertTo-Json -Depth 6 | Set-Content -Path $script:PlanFile -Encoding UTF8
+    }
+}
+
+function Get-FNSPlanExportRows {
+    $out = New-Object System.Collections.Generic.List[object]
+    $rows = $ui.dgPlan.ItemsSource
+    if ($rows) {
+        foreach ($r in $rows) {
+            $out.Add([pscustomobject]@{ Subnet = $r.Subnet; Netmask = $r.Netmask; UsableRange = $r.Range; Hosts = [double]$r.Usable; Note = $r.Note; Status = $r.Status })
+        }
+    }
+    , $out.ToArray()
 }
 
 function Open-FNSPlan([string]$Text) {
@@ -3215,7 +3626,17 @@ function Open-FNSPlan([string]$Text) {
     $script:PlanBase = $n
     $ui.txtPlanBase.Text = $n.Cidr
     $script:PlanLeaves.Clear()
-    $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]$n.Start; Prefix = [int]$n.Prefix })
+    $script:PlanSaved = ''
+    $saved = (Read-FNSPlans)[$n.Cidr]
+    if ($saved) {
+        foreach ($sl in $saved.Leaves) {
+            $ln = ConvertTo-Net "$($sl.Subnet)"
+            if ($ln -and $ln.Start -ge $n.Start -and $ln.End -le $n.End) { $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]$ln.Start; Prefix = [int]$ln.Prefix; Note = "$($sl.Note)" }) }
+        }
+        if ((Get-NetTotal $script:PlanLeaves) -ne (Get-BlockSize $n.Prefix)) { $script:PlanLeaves.Clear() }   # damaged entry: start again
+        else { $script:PlanSaved = "$($saved.Updated)" }
+    }
+    if ($script:PlanLeaves.Count -eq 0) { $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]$n.Start; Prefix = [int]$n.Prefix; Note = '' }) }
     Show-FNSPlan
 }
 
@@ -3229,8 +3650,9 @@ function Invoke-FNSPlanDivide([string]$Key) {
     if (-not $leaf -or $leaf.Prefix -ge 30) { return }
     [void]$script:PlanLeaves.Remove($leaf)
     $half = Get-BlockSize ($leaf.Prefix + 1)
-    $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]$leaf.Start; Prefix = [int]($leaf.Prefix + 1) })
-    $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]($leaf.Start + $half); Prefix = [int]($leaf.Prefix + 1) })
+    $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]$leaf.Start; Prefix = [int]($leaf.Prefix + 1); Note = '' })
+    $script:PlanLeaves.Add([pscustomobject]@{ Start = [int64]($leaf.Start + $half); Prefix = [int]($leaf.Prefix + 1); Note = '' })
+    Save-FNSPlan
     Show-FNSPlan
 }
 
@@ -3242,7 +3664,8 @@ function Invoke-FNSPlanJoin([string]$Key) {
     [int64]$parentStart = $leaf.Start - ($leaf.Start % $parentSize)
     [int64]$parentEnd = $parentStart + $parentSize - 1
     foreach ($old in @($script:PlanLeaves | Where-Object { $_.Start -ge $parentStart -and $_.Start -le $parentEnd })) { [void]$script:PlanLeaves.Remove($old) }
-    $script:PlanLeaves.Add([pscustomobject]@{ Start = $parentStart; Prefix = [int]$parentPrefix })
+    $script:PlanLeaves.Add([pscustomobject]@{ Start = $parentStart; Prefix = [int]$parentPrefix; Note = "$($leaf.Note)" })
+    Save-FNSPlan
     Show-FNSPlan
 }
 
@@ -3254,9 +3677,49 @@ $ui.dgPlan.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEven
             if ($btn.Uid -eq 'divide') { Invoke-FNSPlanDivide "$($btn.Tag)" } elseif ($btn.Uid -eq 'join') { Invoke-FNSPlanJoin "$($btn.Tag)" }
         } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null }
     })
-$ui.dgPlan.Add_SelectionChanged({ $row = $ui.dgPlan.SelectedItem; if ($row -and $row.Subnet) { $ui.txtResCidr.Text = $row.Subnet } })
+$ui.dgPlan.Add_SelectionChanged({
+        $row = $ui.dgPlan.SelectedItem
+        if ($row -and $row.Subnet) { $ui.txtResCidr.Text = $row.Subnet; if ($row.Note) { $ui.txtResNote.Text = $row.Note } }
+    })
 $ui.btnPlanLoad.Add_Click({ try { Open-FNSPlan $ui.txtPlanBase.Text } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null } })
-$ui.btnPlanReset.Add_Click({ if ($script:PlanBase) { Open-FNSPlan $script:PlanBase.Cidr } })
+$ui.btnPlanReset.Add_Click({ if ($script:PlanBase) { Remove-FNSPlan; Open-FNSPlan $script:PlanBase.Cidr } })
+$ui.dgPlan.Add_CellEditEnding({
+        param($source, $evtArgs)
+        if ("$($evtArgs.EditAction)" -ne 'Commit') { return }
+        $row = $evtArgs.Row.Item
+        $box = $evtArgs.EditingElement
+        if (-not $row -or -not ($box -is [System.Windows.Controls.TextBox])) { return }
+        $leaf = Find-FNSPlanLeaf "$($row.Key)"
+        if ($leaf) { $leaf.Note = $box.Text.Trim(); Save-FNSPlan }
+    })
+$ui.btnPlanExport.Add_Click({ Export-FNSFindTab })
+$ui.btnPlanReserve.Add_Click({
+        try {
+            $existing = New-Object 'System.Collections.Generic.HashSet[string]'
+            foreach ($r in (Read-FNSReservations $cfg)) { [void]$existing.Add("$($r.Cidr)") }
+            $todo = New-Object System.Collections.Generic.List[object]
+            foreach ($leaf in ($script:PlanLeaves | Sort-Object Start)) {
+                $cidr = ('{0}/{1}' -f (ConvertFrom-IpInt $leaf.Start), $leaf.Prefix)
+                if ("$($leaf.Note)" -and -not $existing.Contains($cidr)) { $todo.Add([pscustomobject]@{ Cidr = $cidr; Note = "$($leaf.Note)"; Start = $leaf.Start; End = $leaf.Start + (Get-BlockSize $leaf.Prefix) - 1 }) }
+            }
+            if ($todo.Count -eq 0) { Show-Msg (T 'msg.planNothing') (T 'btn.planReserve') | Out-Null; return }
+            $over = New-Object System.Collections.Generic.List[string]
+            if ($script:FNS_Inv) {
+                foreach ($t in $todo) {
+                    foreach ($e in $script:FNS_Inv.Entries) { if ($e.Role -in $script:FNS_UsedRoles -and $e.Start -le $t.End -and $t.Start -le $e.End) { $over.Add("$($t.Cidr): $($e.Network) $($e.Firewall) $($e.Object)"); break } }
+                }
+            }
+            $extra = if ($over.Count) { T 'msg.planOverlap' ($over -join "`n") } else { '' }
+            if ((Show-Msg (T 'msg.planReserve' @($todo.Count, $extra)) (T 'btn.planReserve') 'YesNo' 'Question') -ne 'Yes') { return }
+            $list = New-Object System.Collections.Generic.List[object]
+            foreach ($r in (Read-FNSReservations $cfg)) { $list.Add($r) }
+            foreach ($t in $todo) { $list.Add([pscustomobject]@{ Cidr = $t.Cidr; Note = $t.Note; Created = (Get-Date).ToString('yyyy-MM-dd HH:mm'); By = $env:USERNAME }) }
+            Save-FNSReservations $cfg $list
+            Write-FNSLog (T 'st.reserved' (($todo | ForEach-Object { $_.Cidr }) -join ', '))
+            Update-ReservationGrid
+            if ($script:HasData) { Start-FNSRebuild }
+        } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null }
+    })
 $ui.btnToPlan.Add_Click({ if ($ui.txtResCidr.Text.Trim()) { try { Open-FNSPlan $ui.txtResCidr.Text } catch { Show-Msg (Format-FNSError $_) (T 'title.error') 'OK' 'Error' | Out-Null } } })
 $ui.txtPlanBase.Add_KeyDown({
         param($source, $evtArgs)

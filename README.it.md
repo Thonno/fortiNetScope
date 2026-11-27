@@ -25,14 +25,15 @@ Sola lettura: invia solo richieste `GET` alla REST API di FortiOS con un token r
 | USO_SUBNET | Ogni rete di interfaccia interna: indirizzi utilizzabili, host visti, % uso (arancio ≥75%, rosso ≥90%), range e dimensione DHCP, lease attivi, riservati |
 | HOST | Ogni IP visto dai firewall: tabella ARP, lease e riservati DHCP, con MAC, hostname, interfaccia, rete, scadenza lease |
 | CONFLITTI | Sovrapposizioni tra firewall diversi, con la destinazione di ciascun lato |
+| CONFLITTI_OGGETTI | Oggetti da uniformare e bonificare: stesso address (subnet, range, FQDN, paese) con nomi diversi, gruppi con gli stessi membri, VIP identici, e stesso nome di address con valore diverso su firewall diversi. Per ogni nome: i riferimenti (policy src/dst, gruppi, VIP group, route, phase2) e un suggerimento (mantenere quello con più riferimenti, sostituire gli altri) |
 | PULIZIA | Policy disabilitate, mai usate o non usate da `UnusedDays`, address / gruppi / VIP non referenziati, static route verso tunnel down |
 | STATO | Versione FortiOS (con promemoria PSIRT), membri HA, licenze con scadenza (arancio entro `ExpiryWarnDays`, rosso scadute) |
 | SPAZIO_LIBERO | Blocchi liberi di ogni pool, aggregati |
 | RISERVATE | Reti riservate |
 | MAPPA_INDIRIZZI | Albero 10/8, 172.16/12, 192.168/16 → /16 → /24, colorato libero / in parte usato / pieno; per un blocco, le reti che lo occupano e i blocchi liberi |
-| TROVA_RETE | **Host necessari** (+ margine di crescita) → dimensione della rete; prime subnet libere di quella dimensione, dentro un pool o un CIDR, evitando i range dei router domestici; *Riserva*. **Pianificatore subnet**: apri una rete e *Dividi* / *Unisci* come un visual subnet calculator, con netmask, range utilizzabile, host e se ogni subnet è libera o usata (e da cosa) |
+| TROVA_RETE | Esportabile con *Esporta tab corrente* (o *Esporta* nel pianificatore): piano con note, reti trovate, riservate. **Host necessari** (+ margine di crescita) → dimensione della rete; prime subnet libere di quella dimensione, dentro un pool o un CIDR, evitando i range dei router domestici; *Riserva*. **Pianificatore subnet**: apri una rete e *Dividi* / *Unisci* come un visual subnet calculator, con netmask, range utilizzabile, host e se ogni subnet è libera o usata (e da cosa); una **nota** per subnet (doppio clic), piani salvati in `plans.json` e riaperti con la stessa rete; *Riserva le subnet con nota* |
 
-La casella di ricerca filtra il tab corrente. Scrivendo un IP o un CIDR (es. `10.20.5.7`) mostra le righe la cui rete lo contiene; nel tab VPN mostra le VPN che lo raggiungono. Doppio clic su una riga per vederne tutti i campi.
+Ogni intestazione di colonna ha un **filtro ▾** (stile Excel: cerca, seleziona tutto, vuote), per esempio per vedere un solo firewall; si somma alla casella di ricerca. La casella di ricerca filtra il tab corrente. Scrivendo un IP o un CIDR (es. `10.20.5.7`) mostra le righe la cui rete lo contiene; nel tab VPN mostra le VPN che lo raggiungono. Doppio clic su una riga per vederne tutti i campi.
 
 ### Reti effettive di una VPN
 
@@ -53,6 +54,7 @@ Solo le reti effettive occupano spazio e vengono controllate per i conflitti.
 
 - Una **WAN** è un'interfaccia con IP pubblico e ruolo `wan`, oppure con una static route di default (`0.0.0.0/0`) su di essa.
 - VIP e IP pool dentro una rete di interfaccia interna dello stesso firewall non vengono elencati (ovvi e interni). Quelli sulle WAN, o altrove, sì.
+- In IP_PUBBLICI il gateway è qualunque next hop di static route, routing table o membri SD-WAN dentro la rete WAN; gli indirizzi presenti nella tabella ARP compaiono come *Visto in ARP* (altri router / apparati sulla WAN).
 - Un VIP è *usato* quando una policy accept lo ha (o ha il suo VIP group) come destinazione; la PANORAMICA conta i VIP non usati da nessuna policy.
 
 ### Ruoli

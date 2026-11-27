@@ -25,14 +25,15 @@ Read-only: it only sends `GET` requests to the FortiOS REST API with a read-only
 | SUBNET_USAGE | Each internal interface network: usable addresses, hosts seen, % used (amber ≥75%, red ≥90%), DHCP range and size, active leases, reservations |
 | HOSTS | Every IP seen by the firewalls: ARP table, DHCP leases and reservations, with MAC, hostname, interface, network, lease expiry |
 | CONFLICTS | Overlaps between different firewalls, with the destination of each side |
+| OBJECT_CONFLICTS | Objects to clean up and make uniform: same address (subnet, range, FQDN, country) with different names, groups with the same members, identical VIPs, and the same address name with a different value on different firewalls. For each name: its references (policies src/dst, groups, VIP groups, routes, phase2) and a suggestion (keep the one with most references, replace the others) |
 | CLEANUP | Disabled policies, policies never hit or not used for `UnusedDays`, address objects / groups / VIPs not referenced, static routes towards tunnels that are down |
 | HEALTH | FortiOS version (with a PSIRT reminder), HA members, licenses with expiry (amber within `ExpiryWarnDays`, red expired) |
 | FREE_SPACE | Free blocks of each pool, aggregated |
 | RESERVED | Networks you reserved |
 | ADDRESS_MAP | Tree 10/8, 172.16/12, 192.168/16 → /16 → /24, coloured free / partly used / full; for a block, the networks that occupy it and its free blocks |
-| FIND_NETWORK | **Hosts needed** (+ growth margin) → size of the network; first free subnets of that size, inside a pool or a CIDR, avoiding home-router ranges; *Reserve*. **Subnet planner**: open a network and *Divide* / *Join* it like a visual subnet calculator, with netmask, usable range, hosts and whether each subnet is free or used (and by what) |
+| FIND_NETWORK | Exported with *Export current tab* (or *Export* in the planner): plan with notes, networks found, reservations. **Hosts needed** (+ growth margin) → size of the network; first free subnets of that size, inside a pool or a CIDR, avoiding home-router ranges; *Reserve*. **Subnet planner**: open a network and *Divide* / *Join* it like a visual subnet calculator, with netmask, usable range, hosts and whether each subnet is free or used (and by what); a **note** per subnet (double-click), plans saved in `plans.json` and reopened with the same network; *Reserve subnets with a note* |
 
-The search box filters the current tab. Type an IP or a CIDR (e.g. `10.20.5.7`) to see the rows whose network contains it; on the VPN tab it shows the VPNs that reach it. Double-click a row for all its fields.
+Every column header has a **▾ filter** (Excel-style: search, select all, blanks), e.g. to show one firewall only; it adds up with the search box. The search box filters the current tab. Type an IP or a CIDR (e.g. `10.20.5.7`) to see the rows whose network contains it; on the VPN tab it shows the VPNs that reach it. Double-click a row for all its fields.
 
 ### Effective networks of a VPN
 
@@ -53,6 +54,7 @@ Only effective networks occupy address space and are checked for conflicts.
 
 - A **WAN** is an interface with a public IP and role `wan`, or with a static default route (`0.0.0.0/0`) on it.
 - VIPs and IP pools inside an internal interface network of the same firewall are not listed (obvious and internal). Those on the WANs, or elsewhere, are.
+- On PUBLIC_IP, the gateway is any next hop of static routes, the routing table or SD-WAN members inside the WAN network; addresses found in the ARP table are shown as *Seen in ARP* (other routers / devices on the WAN).
 - A VIP is *used* when an accept policy has it (or its VIP group) as destination; OVERVIEW counts the VIPs used by no policy.
 
 ### Roles
